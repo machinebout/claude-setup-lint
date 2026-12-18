@@ -199,7 +199,8 @@ what permission rules miss, settings presets, managed settings templates and a p
 Done for you: the [Claude Code Setup Audit](https://machinebout.gumroad.com/l/claude-code-setup-audit). Send a
 repository and get a pull request back within 3 days: every config file checked and corrected, permission rules for
 your stack, guard hooks with their tests, a CLAUDE.md written from the repository, and AUDIT.md with every finding
-(US$49 per repository, full refund if it is late or not as described).
+(US$49 per repository, full refund if it is late or not as described). A real sample of the delivery:
+[claude-code-setup-audit-sample, pull request 1](https://github.com/machinebout/claude-code-setup-audit-sample/pull/1).
 
 ## Glama listing
 
