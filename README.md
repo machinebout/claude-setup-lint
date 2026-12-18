@@ -180,6 +180,8 @@ the runner, and downloads nothing else.
 Free, nothing is uploaded:
 
 - [.mcp.json checker and builder](https://machinebout.github.io/claude-code-mcp-json/)
+- [Command guard tester](https://machinebout.github.io/claude-code-command-guard-tester/) and the hook behind it,
+  [pretooluse-shell-guard](https://github.com/machinebout/pretooluse-shell-guard) (blocks dangerous shell commands, MIT)
 - [Subagent generator](https://machinebout.github.io/claude-code-subagent-generator/)
 - [SKILL.md generator](https://machinebout.github.io/skill-md-generator/)
 - [Hooks generator](https://machinebout.github.io/claude-code-hooks/)
