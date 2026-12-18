@@ -1,0 +1,78 @@
+#!/usr/bin/env node
+"use strict";
+// claude-config-lint: checks the Claude Code config files of a project. No dependencies.
+var fs = require("fs");
+var path = require("path");
+var mcp = require("../lib/mcp.js");
+var agent = require("../lib/agent.js");
+
+var HELP = [
+  "Usage: claude-config-lint [folder] [--strict] [--json] [--quiet]",
+  "",
+  "Checks, inside the folder (default: the current one):",
+  "  .mcp.json                      project MCP servers",
+  "  .claude/agents/**/*.md         project subagents",
+  "  agents/**/*.md                 plugin subagents (only when .claude-plugin/plugin.json exists)",
+  "",
+  "  --strict   exit with code 1 on CHECK findings too, not only on ERROR",
+  "  --json     print the findings as JSON",
+  "  --quiet    print only files that have a finding",
+  "",
+  "Exit code: 0 no errors, 1 errors found, 2 the folder does not exist."
+].join("\n");
+
+function walk(dir, out) {
+  var names;
+  try { names = fs.readdirSync(dir, {withFileTypes: true}); } catch (e) { return out; }
+  names.forEach(function (d) {
+    var p = path.join(dir, d.name);
+    if (d.isDirectory()) walk(p, out);
+    else if (d.isFile() && /\.md$/i.test(d.name)) out.push(p);
+  });
+  return out;
+}
+
+function run(argv) {
+  var flags = argv.filter(function (a) { return a.indexOf("--") === 0; });
+  var rest = argv.filter(function (a) { return a.indexOf("--") !== 0; });
+  if (flags.indexOf("--help") >= 0) return {code: 0, text: HELP};
+  var unknown = flags.filter(function (f) { return ["--strict", "--json", "--quiet"].indexOf(f) < 0; });
+  if (unknown.length) return {code: 2, text: "Unknown option: " + unknown.join(", ") + "\n\n" + HELP};
+  var root = path.resolve(rest[0] || ".");
+  if (!fs.existsSync(root) || !fs.statSync(root).isDirectory()) return {code: 2, text: "Not a folder: " + root};
+  var files = [];
+  var mcpFile = path.join(root, ".mcp.json");
+  if (fs.existsSync(mcpFile)) files.push({file: mcpFile, kind: "mcp"});
+  walk(path.join(root, ".claude", "agents"), []).forEach(function (f) { files.push({file: f, kind: "agent"}); });
+  if (fs.existsSync(path.join(root, ".claude-plugin", "plugin.json"))) {
+    walk(path.join(root, "agents"), []).forEach(function (f) { files.push({file: f, kind: "plugin-agent"}); });
+  }
+  var results = files.map(function (f) {
+    var text = fs.readFileSync(f.file, "utf8");
+    var found = f.kind === "mcp" ? mcp.check(text) : agent.check(text, {plugin: f.kind === "plugin-agent"});
+    return {file: path.relative(root, f.file).split(path.sep).join("/"), kind: f.kind, findings: found};
+  });
+  var errors = 0, warns = 0;
+  results.forEach(function (r) { r.findings.forEach(function (x) { if (x.level === "bad") errors++; if (x.level === "warn") warns++; }); });
+  var code = errors || (flags.indexOf("--strict") >= 0 && warns) ? 1 : 0;
+  if (flags.indexOf("--json") >= 0) return {code: code, text: JSON.stringify({errors: errors, checks: warns, files: results}, null, 2)};
+  var label = {bad: "ERROR", warn: "CHECK", ok: "OK   "}, out = [];
+  var quiet = flags.indexOf("--quiet") >= 0;
+  results.forEach(function (r) {
+    var show = r.findings.filter(function (x) { return !quiet || x.level !== "ok"; });
+    if (!show.length) return;
+    out.push(r.file);
+    show.forEach(function (x) { out.push("  " + label[x.level] + "  " + (x.line && x.level !== "ok" ? "line " + x.line + ": " : "") + x.text + "  [" + x.code + "]"); });
+    out.push("");
+  });
+  if (!files.length) out.push("Nothing to check: no .mcp.json and no subagent files in " + root);
+  else out.push(files.length + (files.length === 1 ? " file" : " files") + " checked: " + errors + (errors === 1 ? " error, " : " errors, ") + warns + (warns === 1 ? " check." : " checks."));
+  return {code: code, text: out.join("\n")};
+}
+
+if (require.main === module) {
+  var r = run(process.argv.slice(2));
+  console.log(r.text);
+  process.exitCode = r.code;
+}
+module.exports = { run: run };
