@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+Completion and hover help for permission rules in `.claude/settings.json` and `.claude/settings.local.json`
+(bundled schema, no download): what allow, ask and deny do, the order Claude Code applies them, and example
+rules in the form Claude Code actually matches. Every example passes the linter's own rules.
+
 ## 0.3.0
 
 - Completion and hover help in `.mcp.json` (bundled schema, no download): every server field explained, plus

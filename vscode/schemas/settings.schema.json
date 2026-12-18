@@ -1,0 +1,34 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Claude Code settings (.claude/settings.json) permission help",
+  "description": "Completion and hover help for Claude Code permission rules. Errors are reported by Claude Code Setup Lint.",
+  "type": "object",
+  "properties": {
+    "permissions": {
+      "description": "Permission rules. Order of evaluation: deny first, then ask, then allow. A rule is a tool name, optionally with a specifier in brackets.",
+      "type": "object",
+      "properties": {
+        "allow": {
+          "description": "Tool uses that run without asking. Bash rules match the command text; a trailing \" *\" (or \":*\") matches any arguments.",
+          "type": "array",
+          "items": {"type": "string", "examples": ["Bash(npm run test *)", "Bash(git status)", "Bash(git diff *)", "Edit(./src/**)", "WebFetch(domain:docs.example.com)", "mcp__servername__toolname"]}
+        },
+        "ask": {
+          "description": "Tool uses that always ask first, even if an allow rule matches.",
+          "type": "array",
+          "items": {"type": "string", "examples": ["Bash(git push *)", "Bash(git reset --hard *)", "Edit(./.github/**)"]}
+        },
+        "deny": {
+          "description": "Tool uses that are refused. For files use Read(...) and Edit(...): Write(...), Grep(...) and Glob(...) rules with a path are not matched.",
+          "type": "array",
+          "items": {"type": "string", "examples": ["Read(./.env)", "Read(./.env.*)", "Edit(./.env)", "Read(./secrets/**)", "Bash(curl *)"]}
+        },
+        "additionalDirectories": {
+          "description": "Extra folders Claude Code may work in besides the project folder.",
+          "type": "array",
+          "items": {"type": "string"}
+        }
+      }
+    }
+  }
+}
