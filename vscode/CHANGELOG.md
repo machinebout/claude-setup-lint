@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0
+
+- Your user settings file `~/.claude/settings.json` is now checked with the rules for user settings (there a
+  single leading slash in a path rule points into `~/.claude`, not into your project).
+- The extension also starts when you open any JSON file, so a settings file opened on its own is checked too.
+
 ## 0.5.0
 
 Two more quick fixes in `.mcp.json`: add `"type": "http"` to a server that has a `url` but no type (Claude Code

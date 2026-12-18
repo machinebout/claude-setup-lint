@@ -25,9 +25,17 @@ function kindOf(fsPath, folderPath) {
   return null;
 }
 
-function findings(kind, text) {
+// Settings in ~/.claude are user settings: there a single leading slash in a path rule anchors at ~/.claude.
+function scopeOf(fsPath) {
+  var userDir = path.join(require("os").homedir(), ".claude") + path.sep;
+  var p = path.resolve(fsPath);
+  var win = process.platform === "win32";
+  return (win ? p.toLowerCase().indexOf(userDir.toLowerCase()) : p.indexOf(userDir)) === 0 ? "user" : "project";
+}
+
+function findings(kind, text, fsPath) {
   if (kind === "mcp") return mcp.check(text);
-  if (kind === "settings") return perms.check(text, "project");
+  if (kind === "settings") return perms.check(text, fsPath ? scopeOf(fsPath) : "project");
   if (kind === "skill") return skill.check(text);
   return agent.check(text, {plugin: kind === "plugin-agent"});
 }
@@ -113,7 +121,7 @@ function lintDocument(collection, doc) {
   var kind = kindOf(doc.uri.fsPath, folder ? folder.uri.fsPath : null);
   if (!kind) return -1;
   var diags;
-  try { diags = toDiagnostics(findings(kind, doc.getText()), doc); }
+  try { diags = toDiagnostics(findings(kind, doc.getText(), doc.uri.fsPath), doc); }
   catch (e) { diags = []; }
   collection.set(doc.uri, diags);
   return diags.length;
@@ -169,4 +177,4 @@ function activate(context) {
 
 function deactivate() {}
 
-module.exports = {activate: activate, deactivate: deactivate, kindOf: kindOf, fixesFor: fixesFor, codeActions: codeActions};
+module.exports = {activate: activate, deactivate: deactivate, kindOf: kindOf, scopeOf: scopeOf, findings: findings, fixesFor: fixesFor, codeActions: codeActions};

@@ -34,7 +34,8 @@ Everything runs locally inside the editor. The extension sends nothing anywhere 
 
 ## Limits
 
-- It checks the files of the open workspace only, not your user level `~/.claude` files.
+- "Check this workspace" scans the open workspace. Your user level `~/.claude/settings.json` is checked (with the
+  rules for user settings) when you open it in the editor. `~/.claude.json` is not checked.
 - Version 0.1.0 was tested against a stand-in for the editor API (the rule engine itself has 170+ tests in the
   command line tool), not yet inside a running editor. Please open an issue if something looks wrong.
 - It knows the config format of Claude Code as documented in December 2026. A new Claude Code release
