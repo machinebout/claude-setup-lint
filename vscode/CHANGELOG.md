@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.1
+
+- Permission rule problems now sit on the line of the rule, not on the first line.
+- First automated test inside a real VS Code (1.151, Windows): live checks, line placement and the
+  `"servers"` quick fix pass. The bundled schemas' warnings did not show in that run (see Limits in the README).
+
 ## 0.7.0
 
 Hooks in settings files: completion and hover help for all 35 hook events documented for Claude Code (December

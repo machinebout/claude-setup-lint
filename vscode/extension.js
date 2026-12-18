@@ -49,10 +49,15 @@ function plain(s) {
 // .mcp.json findings carry no line number but start with the server name ("name": ...): put them on the line
 // where that server's key is written. Returns a 1 based line number, or 0 when not found.
 function lineOf(doc, text, code) {
+  var all = doc.getText().split("\n"), i;
+  var r = /^(?:allow|deny|ask) rule (.+?): /.exec(String(text));
+  if (r) {
+    for (i = 0; i < all.length; i++) if (all[i].indexOf(JSON.stringify(r[1])) >= 0) return i + 1;
+    return 0;
+  }
   var m = /^"([^"]+)": /.exec(String(text));
   var key = m ? "\"" + m[1] + "\"" : (code === "no-mcpservers" ? "\"servers\"" : null);
   if (!key) return 0;
-  var all = doc.getText().split("\n");
   for (var i = 0; i < all.length; i++) if (all[i].indexOf(key) >= 0 && /"\s*:/.test(all[i].slice(all[i].indexOf(key)))) return i + 1;
   return 0;
 }
