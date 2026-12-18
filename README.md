@@ -34,8 +34,10 @@ The same checks as you type, as errors and warnings in the editor and the Proble
 [`vscode/`](vscode/). Install: download `claude-setup-lint-0.7.1.vsix` from the
 [editor release](https://github.com/machinebout/claude-setup-lint/releases/tag/vscode-v0.7.1), then in the
 editor open the Extensions view, click the `...` menu, choose "Install from VSIX..." and pick the file.
-Command palette: "Claude Setup Lint: Check this workspace". Tested against a stand-in for the editor API
-(`vscode/` files, Node 24); not yet tested inside a running editor.
+Command palette: "Claude Setup Lint: Check this workspace". Quick fixes for the common silent failures.
+Verified by an automated test inside VS Code 1.151 (Windows): live checks, line placement and the
+`"servers"` to `"mcpServers"` quick fix. Not yet seen working there: completion and warnings from the bundled
+schemas (see the extension README).
 
 The address names a version on purpose: npx keeps a copy of what it downloaded from an address, so a fixed
 version gives the same result every time. Newer versions are listed under Tags.
