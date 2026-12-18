@@ -20,13 +20,21 @@ into a file that is shared through git.
 
 ## What you need
 
-Node.js 18 or later. The server is started with `npx` from a fixed version of this repository, has no
-dependencies and makes no network requests of its own.
+Node.js 18 or later on your PATH. The server ships inside the plugin (`server/`, a copy of this repository's `bin`
+and `lib`) and is started with `node`: nothing is downloaded at start, it has no dependencies and it makes no
+network requests.
 
 ## What was tested
 
-The plugin passes `claude plugin validate --strict`. The server passes 26 protocol checks over stdio and was
-checked with the official MCP Inspector client. The plugin was not run inside a Claude Code session by us.
+- The plugin passes `claude plugin validate --strict`.
+- The server passes 26 protocol checks over stdio and was checked with the official MCP Inspector client.
+- Live session, 18 December 2026: Claude Code 2.1.337 on Windows 10, headless (`claude -p`), plugin folder loaded
+  with `--plugin-dir`, project folder with two planted mistakes. `/setup-lint:check-setup` called `check_project`,
+  and both mistakes came back (`no-mcpservers`, `name-colon`). Nothing was edited.
+- The same test is why the server is bundled: version 0.4.0 of the plugin started it with `npx` and a download, and
+  on that machine it did not answer within Claude Code's 30 second connection limit.
+- Not tested: the two `/plugin` install lines above, macOS and Linux, and the edit step of the skill (the headless
+  run has nobody to agree to an edit).
 
 What the checks cover, and their limits, are in the [main README](https://github.com/machinebout/claude-setup-lint).
 

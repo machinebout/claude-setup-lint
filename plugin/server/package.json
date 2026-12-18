@@ -1,0 +1,7 @@
+{
+  "name": "claude-setup-lint",
+  "version": "0.4.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Copy of the claude-setup-lint MCP server that ships inside the setup-lint plugin. No dependencies."
+}

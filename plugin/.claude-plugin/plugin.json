@@ -1,7 +1,7 @@
 {
   "name": "setup-lint",
   "displayName": "Setup Lint",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Checks this project's Claude Code config (.mcp.json, permission rules, subagents, skills) for mistakes that fail quietly. Adds a read-only MCP server and a /setup-lint:check-setup skill.",
   "author": {
     "name": "Machine Bout",
@@ -10,11 +10,20 @@
   "homepage": "https://github.com/machinebout/claude-setup-lint",
   "repository": "https://github.com/machinebout/claude-setup-lint",
   "license": "MIT",
-  "keywords": ["lint", "mcp", "config", "subagents", "skills", "permissions"],
+  "keywords": [
+    "lint",
+    "mcp",
+    "config",
+    "subagents",
+    "skills",
+    "permissions"
+  ],
   "mcpServers": {
     "setup-lint": {
-      "command": "npx",
-      "args": ["-y", "--package=https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.4.0.tar.gz", "claude-setup-lint-mcp"]
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/server/bin/mcp-server.js"
+      ]
     }
   }
 }

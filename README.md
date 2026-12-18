@@ -141,8 +141,10 @@ check, lists the findings and proposes the smallest fix for each error:
 /plugin install setup-lint@machinebout-tools
 ```
 
-The plugin and the marketplace file pass `claude plugin validate --strict` (Claude Code 2.1.337). The plugin was
-not run inside a Claude Code session by us.
+The plugin and the marketplace file pass `claude plugin validate --strict` (Claude Code 2.1.337). The server ships
+inside the plugin and is started with `node`, so nothing is downloaded at start. Tested in a live headless session
+on Windows on 18 December 2026: the skill called `check_project` and reported both planted mistakes. The two
+`/plugin` lines above were not run in that test; details are in the [plugin README](plugin/README.md).
 
 ## Use it in CI
 
