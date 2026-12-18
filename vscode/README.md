@@ -39,10 +39,10 @@ Everything runs locally inside the editor. The extension sends nothing anywhere 
 - "Check this workspace" scans the open workspace. Your user level `~/.claude/settings.json` is checked (with the
   rules for user settings) when you open it in the editor. `~/.claude.json` is not checked.
 - Verified by an automated test inside VS Code 1.151 (Windows): the live checks on `.mcp.json`, settings and
-  subagent files, each problem on the right line, and the `"servers"` to `"mcpServers"` quick fix (0 errors after
-  it). The other quick fixes are tested outside the editor only. NOT yet seen working in that test: completion,
-  hover help and warnings from the bundled schemas (`.mcp.json`, settings, hooks). The schemas pass a JSON Schema
-  validator, but in the test run VS Code did not show their warnings. Please open an issue if you see the same.
+  subagent files, each problem on the right line, the `"servers"` to `"mcpServers"` quick fix (0 errors after
+  it), and in settings files the hover help, the completion of hook event names and the warning for `PreToolUSE`.
+  The other quick fixes and the `.mcp.json` completion are tested outside the editor only. Please open an issue
+  if something looks wrong.
 - It knows the config format of Claude Code as documented in December 2026. A new Claude Code release
   may add keys it does not know yet; those are reported as checks, not errors.
 

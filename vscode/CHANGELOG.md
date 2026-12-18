@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.2
+
+README only: a second test inside VS Code 1.151 confirmed the settings schema (hover help, hook event completion
+and the warning for a misspelled event such as `PreToolUSE`). The first run had checked before VS Code's JSON
+support had started.
+
 ## 0.7.1
 
 - Permission rule problems now sit on the line of the rule, not on the first line.
