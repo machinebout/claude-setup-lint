@@ -53,6 +53,39 @@ function toDiagnostics(found, doc) {
   return out;
 }
 
+// One click fixes for findings whose correct form is certain. Returns [{title, from, to}] text replacements.
+function fixesFor(code, message, text) {
+  var out = [];
+  if (code === "no-mcpservers" && /"servers"\s*:/.test(text)) {
+    out.push({title: "Rename \"servers\" to \"mcpServers\"", from: "\"servers\"", to: "\"mcpServers\""});
+  }
+  var m = /rule ((?:Write|NotebookEdit|MultiEdit|Grep|Glob)\([^)]*\)): .*Use `((?:Edit|Read)\([^)]*\))`/.exec(message);
+  if (m && text.indexOf("\"" + m[1] + "\"") >= 0) {
+    out.push({title: "Change the rule to " + m[2], from: "\"" + m[1] + "\"", to: "\"" + m[2] + "\""});
+  }
+  return out;
+}
+
+var codeActions = {
+  provideCodeActions: function (doc, range, ctx) {
+    var actions = [], text = doc.getText();
+    (ctx.diagnostics || []).forEach(function (d) {
+      if (d.source !== "claude-setup-lint") return;
+      fixesFor(d.code && d.code.value, d.message, text).forEach(function (f) {
+        var at = text.indexOf(f.from);
+        if (at < 0) return;
+        var a = new vscode.CodeAction(f.title, vscode.CodeActionKind.QuickFix);
+        a.edit = new vscode.WorkspaceEdit();
+        a.edit.replace(doc.uri, new vscode.Range(doc.positionAt(at), doc.positionAt(at + f.from.length)), f.to);
+        a.diagnostics = [d];
+        a.isPreferred = true;
+        actions.push(a);
+      });
+    });
+    return actions;
+  }
+};
+
 function lintDocument(collection, doc) {
   if (!doc || doc.uri.scheme !== "file") return -1;
   var folder = vscode.workspace.getWorkspaceFolder(doc.uri);
@@ -88,7 +121,9 @@ function activate(context) {
   var collection = vscode.languages.createDiagnosticCollection("claude-setup-lint");
   context.subscriptions.push(collection);
   vscode.workspace.textDocuments.forEach(function (d) { lintDocument(collection, d); });
+  var selector = [{scheme: "file", pattern: "**/.mcp.json"}, {scheme: "file", pattern: "**/.claude/settings*.json"}];
   context.subscriptions.push(
+    vscode.languages.registerCodeActionsProvider(selector, codeActions, {providedCodeActionKinds: [vscode.CodeActionKind.QuickFix]}),
     vscode.workspace.onDidOpenTextDocument(function (d) { lintDocument(collection, d); }),
     vscode.workspace.onDidChangeTextDocument(function (e) { lintDocument(collection, e.document); }),
     vscode.workspace.onDidCloseTextDocument(function (d) { if (kindOf(d.uri.fsPath, null)) collection.delete(d.uri); }),
@@ -113,4 +148,4 @@ function activate(context) {
 
 function deactivate() {}
 
-module.exports = {activate: activate, deactivate: deactivate, kindOf: kindOf};
+module.exports = {activate: activate, deactivate: deactivate, kindOf: kindOf, fixesFor: fixesFor, codeActions: codeActions};
