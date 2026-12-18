@@ -1,0 +1,14 @@
+{
+  "name": "machinebout-tools",
+  "description": "Tools that check a Claude Code setup",
+  "owner": {
+    "name": "Machine Bout"
+  },
+  "plugins": [
+    {
+      "name": "setup-lint",
+      "source": "./plugin",
+      "description": "Checks this project's Claude Code config (.mcp.json, permission rules, subagents, skills) for mistakes that fail quietly. Adds a read-only MCP server and a /setup-lint:check-setup skill."
+    }
+  ]
+}

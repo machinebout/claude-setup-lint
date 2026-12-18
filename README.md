@@ -131,6 +131,19 @@ The server speaks MCP over stdio, has no dependencies and makes no network reque
 (`claude-setup-lint.mcpb`) is attached to each release, and the server is listed in the MCP registry as
 `io.github.machinebout/claude-setup-lint`.
 
+## Use it as a Claude Code plugin
+
+The plugin in the `plugin` folder adds the same MCP server plus a skill, `/setup-lint:check-setup`, that runs the
+check, lists the findings and proposes the smallest fix for each error:
+
+```
+/plugin marketplace add machinebout/claude-setup-lint
+/plugin install setup-lint@machinebout-tools
+```
+
+The plugin and the marketplace file pass `claude plugin validate --strict` (Claude Code 2.1.337). The plugin was
+not run inside a Claude Code session by us.
+
 ## Use it in CI
 
 ```yaml
