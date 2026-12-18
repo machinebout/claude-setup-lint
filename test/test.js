@@ -90,6 +90,29 @@ var SKC = [
 ];
 SKC.forEach(function (c, i) { expect("skill case " + i, codes(skill.check(c[0]), []), c[1]); });
 
+// 2c. permission rules (generated from the permissions builder page)
+var perms = require("../lib/permissions.js");
+function lv(rule, kind, scope) { return perms.rule(rule, kind, scope || "project").map(function (x) { return x.lvl; }); }
+[
+  ["Write(src/**)", "allow", ["bad"]], ["Edit(src/**)", "allow", ["ok"]], ["Edit(./src/**)", "allow", []], ["Grep(secret)", "deny", ["bad"]],
+  ["Bash", "allow", ["warn"]], ["Bash", "deny", ["ok"]], ["Bash(npm test)", "allow", []],
+  ["Bash(git *)", "allow", ["warn"]], ["Bash(git commit *)", "allow", []], ["Bash(npx *)", "allow", ["warn"]],
+  ["Bash(command:npm test)", "allow", ["bad"]], ["Bash(npm:* run)", "allow", ["bad"]],
+  ["mcp__github__*", "allow", []], ["mcp__*", "allow", ["bad"]], ["mcp__github(x)", "deny", ["bad"]],
+  ["WebFetch(example.com)", "allow", ["bad"]], ["WebFetch(domain:example.com)", "allow", []],
+  ["WebFetch(domain:https://example.com/x)", "allow", ["bad"]], ["WebFetch(domain:*.example.com)", "allow", ["ok"]],
+  ["Read(/Users/me/x)", "deny", ["bad"]], ["Read(C:\\x\\y)", "deny", ["bad"]], ["Read(//Users/me/x)", "deny", []],
+  ["Bash(", "allow", ["bad"]], ["Edit()", "allow", ["bad"]], ["*", "allow", ["bad"]]
+].forEach(function (c, i) { expect("perm rule " + i + " " + c[0], lv(c[0], c[1]), c[2]); });
+expect("perm user scope", lv("Read(/notes/x)", "deny", "user"), ["warn"]);
+expect("settings bad json", codes(perms.check("{"), []), ["json"]);
+expect("settings none", codes(perms.check("{}"), []), ["no-permissions"]);
+expect("settings type", codes(perms.check('{"permissions": []}'), []), ["permissions-type"]);
+expect("settings list type", codes(perms.check('{"permissions": {"allow": "Bash"}}'), ["summary"]), ["list-type"]);
+expect("settings rule type", codes(perms.check('{"permissions": {"allow": [5]}}'), ["summary"]), ["rule-type"]);
+expect("settings clean", codes(perms.check('{"permissions": {"allow": ["Bash(npm test)"], "deny": ["Read(./.env)"]}}'), []), ["clean", "summary"]);
+expect("settings finding", codes(perms.check('{"permissions": {"allow": ["Write(src/**)"], "ask": ["Bash(git push *)"]}}'), ["summary"]), ["perm-allow"]);
+
 // 3. the command line, on a temporary project
 var tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ccl-"));
 expect("cli empty folder", cli.run([tmp]).code, 0);
@@ -124,6 +147,10 @@ fs.writeFileSync(path.join(tmp, ".claude", "skills", "review", "notes.md"), "not
 j = JSON.parse(cli.run([tmp, "--json"]).text);
 var sk = j.files.filter(function (f) { return f.kind === "skill"; });
 expect("cli skill", [sk.length, sk[0].file, codes(sk[0].findings, [])], [1, ".claude/skills/review/SKILL.md", ["name-angle"]]);
+fs.writeFileSync(path.join(tmp, ".claude", "settings.json"), JSON.stringify({permissions: {allow: ["Write(src/**)"]}}));
+j = JSON.parse(cli.run([tmp, "--json"]).text);
+var st = j.files.filter(function (f) { return f.kind === "settings"; });
+expect("cli settings", [st.length, st[0].file, codes(st[0].findings, ["summary"])], [1, ".claude/settings.json", ["perm-allow"]]);
 fs.rmSync(tmp, {recursive: true, force: true});
 
 console.log(count + " checks, " + fails + " failed");

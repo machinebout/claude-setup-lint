@@ -6,12 +6,14 @@ var path = require("path");
 var mcp = require("../lib/mcp.js");
 var agent = require("../lib/agent.js");
 var skill = require("../lib/skill.js");
+var perms = require("../lib/permissions.js");
 
 var HELP = [
   "Usage: claude-setup-lint [folder] [--strict] [--json] [--quiet]",
   "",
   "Checks, inside the folder (default: the current one):",
   "  .mcp.json                      project MCP servers",
+  "  .claude/settings.json          permission rules (also settings.local.json)",
   "  .claude/agents/**/*.md         project subagents",
   "  .claude/skills/**/SKILL.md     project skills",
   "  agents/**/*.md, skills/**/SKILL.md   of a plugin (only when .claude-plugin/plugin.json exists)",
@@ -47,6 +49,7 @@ function run(argv) {
   var files = [];
   var mcpFile = path.join(root, ".mcp.json");
   if (fs.existsSync(mcpFile)) files.push({file: mcpFile, kind: "mcp"});
+  ["settings.json", "settings.local.json"].forEach(function (s) { var f = path.join(root, ".claude", s); if (fs.existsSync(f)) files.push({file: f, kind: "settings"}); });
   walk(path.join(root, ".claude", "agents"), []).forEach(function (f) { files.push({file: f, kind: "agent"}); });
   walk(path.join(root, ".claude", "skills"), []).filter(isSkill).forEach(function (f) { files.push({file: f, kind: "skill"}); });
   if (fs.existsSync(path.join(root, ".claude-plugin", "plugin.json"))) {
@@ -55,7 +58,7 @@ function run(argv) {
   }
   var results = files.map(function (f) {
     var text = fs.readFileSync(f.file, "utf8");
-    var found = f.kind === "mcp" ? mcp.check(text) : f.kind === "skill" ? skill.check(text) : agent.check(text, {plugin: f.kind === "plugin-agent"});
+    var found = f.kind === "mcp" ? mcp.check(text) : f.kind === "settings" ? perms.check(text, "project") : f.kind === "skill" ? skill.check(text) : agent.check(text, {plugin: f.kind === "plugin-agent"});
     return {file: path.relative(root, f.file).split(path.sep).join("/"), kind: f.kind, findings: found};
   });
   var errors = 0, warns = 0;
@@ -71,7 +74,7 @@ function run(argv) {
     show.forEach(function (x) { out.push("  " + label[x.level] + "  " + (x.line && x.level !== "ok" ? "line " + x.line + ": " : "") + x.text + "  [" + x.code + "]"); });
     out.push("");
   });
-  if (!files.length) out.push("Nothing to check: no .mcp.json, subagent or skill files in " + root);
+  if (!files.length) out.push("Nothing to check: no .mcp.json, settings, subagent or skill files in " + root);
   else out.push(files.length + (files.length === 1 ? " file" : " files") + " checked: " + errors + (errors === 1 ? " error, " : " errors, ") + warns + (warns === 1 ? " check." : " checks."));
   return {code: code, text: out.join("\n")};
 }

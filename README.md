@@ -22,7 +22,7 @@ $ claude-setup-lint --quiet
 You need Node.js 18 or later.
 
 ```
-npx https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.2.0.tar.gz
+npx https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.3.0.tar.gz
 ```
 
 Or download this repository and run `node bin/cli.js path/to/project`.
@@ -45,6 +45,7 @@ Exit code: `0` no errors, `1` errors found, `2` the folder does not exist.
 | File | What |
 | :- | :- |
 | `.mcp.json` | project MCP servers |
+| `.claude/settings.json`, `.claude/settings.local.json` | the `permissions` rules (allow, ask, deny) |
 | `.claude/agents/**/*.md` | project subagents |
 | `.claude/skills/**/SKILL.md` | project skills |
 | `agents/**/*.md`, `skills/**/SKILL.md` | the subagents and skills of a plugin, only when `.claude-plugin/plugin.json` exists |
@@ -74,6 +75,15 @@ Exit code: `0` no errors, `1` errors found, `2` the folder does not exist.
 - `permissionMode`, `hooks` or `mcpServers` in a plugin subagent, where they are ignored
 - an empty system prompt
 
+**Permission rules in settings.json**
+
+- rules that silently do nothing: a path on `Write`, `Grep` or `Glob`, a `command:` or `file_path:` prefix
+- allow rules Claude Code skips: a wildcard in the tool name, an `mcp__` rule with brackets
+- `:*` used anywhere but the very end of a Bash rule
+- allow rules that are wider than they look (`Bash(git *)`, a runner such as `npx *`, a missing space before `*`)
+- one leading slash mistaken for an absolute path, and Windows paths
+- `WebFetch` rules without the `domain:` prefix, or with a protocol or path
+
 **Skill files**
 
 - a name Claude Code refuses (`<` or `>`, hidden characters, doubled or leading spaces)
@@ -101,12 +111,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npx --yes https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.2.0.tar.gz --quiet
+      - run: npx --yes https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.3.0.tar.gz --quiet
 ```
 
 ## Limits, said plainly
 
-- Version 0.2 does not read `settings.json` permissions or hooks yet. The browser tools below do.
+- Version 0.3 does not read the `hooks` block of settings.json yet. The hooks generator below builds one.
 - The frontmatter reader is small on purpose. It reads `key: value` lines, quoted strings, block scalars and simple
   lists. What it cannot read it lists as "not read" and leaves unchecked; it does not guess.
 - The rules come from the Claude Code documentation at code.claude.com/docs, read on 18 December 2026. If Claude
