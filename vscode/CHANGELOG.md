@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0
+
+Two more quick fixes in `.mcp.json`: add `"type": "http"` to a server that has a `url` but no type (Claude Code
+would read it as a local server and fail), and remove a trailing comma that makes the whole file unreadable.
+
 ## 0.4.0
 
 Completion and hover help for permission rules in `.claude/settings.json` and `.claude/settings.local.json`

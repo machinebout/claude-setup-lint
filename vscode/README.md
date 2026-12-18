@@ -22,9 +22,10 @@ The rules are the same as in the free command line tool, MCP server and GitHub A
   remote http server (the schema ships inside the extension, nothing is downloaded).
 - Completion and hover help for permission rules in `.claude/settings.json`: example allow, ask and deny rules
   written in the form Claude Code actually matches.
-- Quick fixes (light bulb or Ctrl+.) for the two most common silent failures: `"servers"` renamed to
-  `"mcpServers"`, and a `Write(path)` or `Grep(path)` permission rule changed to the `Edit(path)` or `Read(path)`
-  rule that Claude Code actually matches.
+- Quick fixes (light bulb or Ctrl+.) for the most common silent failures: `"servers"` renamed to
+  `"mcpServers"`; `"type": "http"` added to a server that has a `url` but no type; a trailing comma removed; and a
+  `Write(path)` or `Grep(path)` permission rule changed to the `Edit(path)` or `Read(path)` rule that Claude Code
+  actually matches.
 - Each problem has a rule code (for example `no-mcpservers`) that links to the rule list.
 
 ## Privacy

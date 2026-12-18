@@ -64,15 +64,27 @@ function toDiagnostics(found, doc) {
   return out;
 }
 
-// One click fixes for findings whose correct form is certain. Returns [{title, from, to}] text replacements.
+function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+
+// One click fixes for findings whose correct form is certain.
+// Returns [{title, at, len, to}]: replace len characters at offset at with to.
 function fixesFor(code, message, text) {
-  var out = [];
-  if (code === "no-mcpservers" && /"servers"\s*:/.test(text)) {
-    out.push({title: "Rename \"servers\" to \"mcpServers\"", from: "\"servers\"", to: "\"mcpServers\""});
+  var out = [], m, i;
+  if (code === "no-mcpservers" && (i = text.indexOf("\"servers\"")) >= 0 && /^"servers"\s*:/.test(text.slice(i))) {
+    out.push({title: "Rename \"servers\" to \"mcpServers\"", at: i, len: 9, to: "\"mcpServers\""});
   }
-  var m = /rule ((?:Write|NotebookEdit|MultiEdit|Grep|Glob)\([^)]*\)): .*Use `((?:Edit|Read)\([^)]*\))`/.exec(message);
-  if (m && text.indexOf("\"" + m[1] + "\"") >= 0) {
-    out.push({title: "Change the rule to " + m[2], from: "\"" + m[1] + "\"", to: "\"" + m[2] + "\""});
+  m = /rule ((?:Write|NotebookEdit|MultiEdit|Grep|Glob)\([^)]*\)): .*Use `((?:Edit|Read)\([^)]*\))`/.exec(message);
+  if (m && (i = text.indexOf("\"" + m[1] + "\"")) >= 0) {
+    out.push({title: "Change the rule to " + m[2], at: i, len: m[1].length + 2, to: "\"" + m[2] + "\""});
+  }
+  // a remote server written with a url but no type: add "type": "http" as its first field
+  if (code === "url-no-type" && (m = /^"([^"]+)": /.exec(message))) {
+    var re = new RegExp("\"" + escRe(m[1]) + "\"\\s*:\\s*\\{"), k = re.exec(text);
+    if (k) out.push({title: "Add \"type\": \"http\"", at: k.index + k[0].length, len: 0, to: " \"type\": \"http\","});
+  }
+  // trailing comma before a closing bracket: remove the first one
+  if (code === "json-comma" && (k = /,(\s*[}\]])/.exec(text))) {
+    out.push({title: "Remove the trailing comma", at: k.index, len: 1, to: ""});
   }
   return out;
 }
@@ -83,11 +95,9 @@ var codeActions = {
     (ctx.diagnostics || []).forEach(function (d) {
       if (d.source !== "claude-setup-lint") return;
       fixesFor(d.code && d.code.value, d.message, text).forEach(function (f) {
-        var at = text.indexOf(f.from);
-        if (at < 0) return;
         var a = new vscode.CodeAction(f.title, vscode.CodeActionKind.QuickFix);
         a.edit = new vscode.WorkspaceEdit();
-        a.edit.replace(doc.uri, new vscode.Range(doc.positionAt(at), doc.positionAt(at + f.from.length)), f.to);
+        a.edit.replace(doc.uri, new vscode.Range(doc.positionAt(f.at), doc.positionAt(f.at + f.len)), f.to);
         a.diagnostics = [d];
         a.isPreferred = true;
         actions.push(a);
