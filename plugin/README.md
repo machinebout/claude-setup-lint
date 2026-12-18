@@ -38,4 +38,6 @@ network requests.
 
 What the checks cover, and their limits, are in the [main README](https://github.com/machinebout/claude-setup-lint).
 
+Want the whole setup reviewed for you? The [Claude Code Setup Audit](https://machinebout.github.io/claude-code-setup-audit/) returns a pull request with the config corrected, permission rules, a guard hook and a report of every finding (US$49 per repository).
+
 MIT licence. Made by Machine Bout. An independent tool, not affiliated with or endorsed by Anthropic.
