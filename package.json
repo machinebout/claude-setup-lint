@@ -1,9 +1,9 @@
 {
-  "name": "claude-config-lint",
+  "name": "claude-setup-lint",
   "version": "0.1.0",
   "description": "Checks the Claude Code config files of a project (.mcp.json and subagent files) for the mistakes that fail quietly. No dependencies.",
   "bin": {
-    "claude-config-lint": "bin/cli.js"
+    "claude-setup-lint": "bin/cli.js"
   },
   "main": "bin/cli.js",
   "files": [
@@ -29,7 +29,7 @@
   "homepage": "https://machinebout.github.io/claude-code-mcp-json/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/machinebout/claude-config-lint.git"
+    "url": "git+https://github.com/machinebout/claude-setup-lint.git"
   },
   "license": "MIT"
 }

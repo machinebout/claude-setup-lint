@@ -1,4 +1,4 @@
-# claude-config-lint
+# claude-setup-lint
 
 A small command line tool that checks the Claude Code config files of a project for the mistakes that fail
 quietly: a server that never loads, a subagent file Claude Code skips, a secret committed to git.
@@ -6,7 +6,7 @@ quietly: a server that never loads, a subagent file Claude Code skips, a secret 
 No dependencies. One command. Works in CI.
 
 ```
-$ claude-config-lint --quiet
+$ claude-setup-lint --quiet
 .mcp.json
   ERROR  "api": has a "url" but no "type". Claude Code reads an entry with no type as a stdio server, so this is a configuration error. Add "type": "http".  [url-no-type]
   CHECK  "api": looks like a secret typed straight into the file. A project .mcp.json is shared through version control: reference a variable such as ${API_KEY} instead.  [secret-literal]
@@ -22,13 +22,13 @@ $ claude-config-lint --quiet
 You need Node.js 18 or later.
 
 ```
-npx https://github.com/machinebout/claude-config-lint/archive/refs/heads/main.tar.gz
+npx https://github.com/machinebout/claude-setup-lint/archive/refs/heads/main.tar.gz
 ```
 
 Or download this repository and run `node bin/cli.js path/to/project`.
 
 ```
-claude-config-lint [folder] [--strict] [--json] [--quiet]
+claude-setup-lint [folder] [--strict] [--json] [--quiet]
 
   --strict   exit with code 1 on CHECK findings too, not only on ERROR
   --json     print the findings as JSON
@@ -84,7 +84,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npx --yes https://github.com/machinebout/claude-config-lint/archive/refs/heads/main.tar.gz --quiet
+      - run: npx --yes https://github.com/machinebout/claude-setup-lint/archive/refs/heads/main.tar.gz --quiet
 ```
 
 ## Limits, said plainly

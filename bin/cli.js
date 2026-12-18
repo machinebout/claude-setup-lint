@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 "use strict";
-// claude-config-lint: checks the Claude Code config files of a project. No dependencies.
+// claude-setup-lint: checks the Claude Code config files of a project. No dependencies.
 var fs = require("fs");
 var path = require("path");
 var mcp = require("../lib/mcp.js");
 var agent = require("../lib/agent.js");
 
 var HELP = [
-  "Usage: claude-config-lint [folder] [--strict] [--json] [--quiet]",
+  "Usage: claude-setup-lint [folder] [--strict] [--json] [--quiet]",
   "",
   "Checks, inside the folder (default: the current one):",
   "  .mcp.json                      project MCP servers",
