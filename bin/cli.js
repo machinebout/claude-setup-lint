@@ -5,6 +5,7 @@ var fs = require("fs");
 var path = require("path");
 var mcp = require("../lib/mcp.js");
 var agent = require("../lib/agent.js");
+var skill = require("../lib/skill.js");
 
 var HELP = [
   "Usage: claude-setup-lint [folder] [--strict] [--json] [--quiet]",
@@ -12,7 +13,8 @@ var HELP = [
   "Checks, inside the folder (default: the current one):",
   "  .mcp.json                      project MCP servers",
   "  .claude/agents/**/*.md         project subagents",
-  "  agents/**/*.md                 plugin subagents (only when .claude-plugin/plugin.json exists)",
+  "  .claude/skills/**/SKILL.md     project skills",
+  "  agents/**/*.md, skills/**/SKILL.md   of a plugin (only when .claude-plugin/plugin.json exists)",
   "",
   "  --strict   exit with code 1 on CHECK findings too, not only on ERROR",
   "  --json     print the findings as JSON",
@@ -32,6 +34,8 @@ function walk(dir, out) {
   return out;
 }
 
+function isSkill(f) { return path.basename(f) === "SKILL.md"; }
+
 function run(argv) {
   var flags = argv.filter(function (a) { return a.indexOf("--") === 0; });
   var rest = argv.filter(function (a) { return a.indexOf("--") !== 0; });
@@ -44,12 +48,14 @@ function run(argv) {
   var mcpFile = path.join(root, ".mcp.json");
   if (fs.existsSync(mcpFile)) files.push({file: mcpFile, kind: "mcp"});
   walk(path.join(root, ".claude", "agents"), []).forEach(function (f) { files.push({file: f, kind: "agent"}); });
+  walk(path.join(root, ".claude", "skills"), []).filter(isSkill).forEach(function (f) { files.push({file: f, kind: "skill"}); });
   if (fs.existsSync(path.join(root, ".claude-plugin", "plugin.json"))) {
     walk(path.join(root, "agents"), []).forEach(function (f) { files.push({file: f, kind: "plugin-agent"}); });
+    walk(path.join(root, "skills"), []).filter(isSkill).forEach(function (f) { files.push({file: f, kind: "skill"}); });
   }
   var results = files.map(function (f) {
     var text = fs.readFileSync(f.file, "utf8");
-    var found = f.kind === "mcp" ? mcp.check(text) : agent.check(text, {plugin: f.kind === "plugin-agent"});
+    var found = f.kind === "mcp" ? mcp.check(text) : f.kind === "skill" ? skill.check(text) : agent.check(text, {plugin: f.kind === "plugin-agent"});
     return {file: path.relative(root, f.file).split(path.sep).join("/"), kind: f.kind, findings: found};
   });
   var errors = 0, warns = 0;
@@ -65,7 +71,7 @@ function run(argv) {
     show.forEach(function (x) { out.push("  " + label[x.level] + "  " + (x.line && x.level !== "ok" ? "line " + x.line + ": " : "") + x.text + "  [" + x.code + "]"); });
     out.push("");
   });
-  if (!files.length) out.push("Nothing to check: no .mcp.json and no subagent files in " + root);
+  if (!files.length) out.push("Nothing to check: no .mcp.json, subagent or skill files in " + root);
   else out.push(files.length + (files.length === 1 ? " file" : " files") + " checked: " + errors + (errors === 1 ? " error, " : " errors, ") + warns + (warns === 1 ? " check." : " checks."));
   return {code: code, text: out.join("\n")};
 }

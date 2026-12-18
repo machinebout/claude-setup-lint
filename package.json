@@ -1,7 +1,7 @@
 {
   "name": "claude-setup-lint",
-  "version": "0.1.0",
-  "description": "Checks the Claude Code config files of a project (.mcp.json and subagent files) for the mistakes that fail quietly. No dependencies.",
+  "version": "0.2.0",
+  "description": "Checks the Claude Code config files of a project (.mcp.json, subagent files and SKILL.md files) for the mistakes that fail quietly. No dependencies.",
   "bin": {
     "claude-setup-lint": "bin/cli.js"
   },

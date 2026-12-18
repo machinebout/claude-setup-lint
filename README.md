@@ -43,7 +43,8 @@ Exit code: `0` no errors, `1` errors found, `2` the folder does not exist.
 | :- | :- |
 | `.mcp.json` | project MCP servers |
 | `.claude/agents/**/*.md` | project subagents |
-| `agents/**/*.md` | plugin subagents, only when `.claude-plugin/plugin.json` exists |
+| `.claude/skills/**/SKILL.md` | project skills |
+| `agents/**/*.md`, `skills/**/SKILL.md` | the subagents and skills of a plugin, only when `.claude-plugin/plugin.json` exists |
 
 ## What it catches
 
@@ -70,6 +71,19 @@ Exit code: `0` no errors, `1` errors found, `2` the folder does not exist.
 - `permissionMode`, `hooks` or `mcpServers` in a plugin subagent, where they are ignored
 - an empty system prompt
 
+**Skill files**
+
+- a name Claude Code refuses (`<` or `>`, hidden characters, doubled or leading spaces)
+- a missing description
+- `description` plus `when_to_use` longer than the 1,536 characters shown in the skill listing
+- `when_to_use` together with `disable-model-invocation: true`, where it has no effect
+- an `agent` field without `context: fork`
+- a named argument that never appears in the instructions, or an argument hint with no `$ARGUMENTS`
+- a dollar amount such as `$5.00` in the instructions, which is read as argument 5
+- a `` !`command` `` glued to the character before it, which never runs
+- a file longer than 500 lines
+- a field written in another style (`allowed_tools`, `whenToUse`)
+
 ## Use it in CI
 
 ```yaml
@@ -89,12 +103,12 @@ jobs:
 
 ## Limits, said plainly
 
-- Version 0.1 does not read skills (`SKILL.md`), `settings.json` permissions or hooks yet. The browser tools below do.
+- Version 0.2 does not read `settings.json` permissions or hooks yet. The browser tools below do.
 - The frontmatter reader is small on purpose. It reads `key: value` lines, quoted strings, block scalars and simple
   lists. What it cannot read it lists as "not read" and leaves unchecked; it does not guess.
 - The rules come from the Claude Code documentation at code.claude.com/docs, read on 18 December 2026. If Claude
   Code changes a format, the documentation wins.
-- Tested with `node test/test.js`: 107 checks, among them the same 67 `.mcp.json` cases the web checker is tested
+- Tested with `node test/test.js`: 139 checks, among them the same 67 `.mcp.json` cases the web checker is tested
   with (both are built from one rule set). It was not run inside a Claude Code session, and the workflow above was
   not run on GitHub Actions by us.
 

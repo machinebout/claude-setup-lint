@@ -51,6 +51,45 @@ AG.forEach(function (c, i) { if (c[2] === null) return; expect("agent case " + i
 expect("agent CRLF", codes(agent.check("---\r\nname: a\r\ndescription: b\r\n---\r\n\r\nPrompt.\r\n", {}), []), ["clean"]);
 expect("agent line number", agent.check(A("description: b\nname: x:y"), {}).filter(function (x) { return x.code === "name-colon"; })[0].line, 3);
 
+// 2b. skill rules (the same rules as the SKILL.md generator page)
+var skill = require("../lib/skill.js");
+function rep(k) { return new Array(k + 1).join("a"); }
+function SK(front, body) { return "---\n" + front + "\n---\n" + (body === undefined ? "\nReview the change.\n" : body); }
+var SKC = [
+  [SK("name: review-pr\ndescription: Reviews a pull request."), ["clean"]],
+  ["# Review\n\nReview the change.\n", ["desc-empty"]],
+  ["---\nname: a\ndescription: b\n\nno closing\n", ["frontmatter-unclosed"]],
+  [SK("name: review-pr"), ["desc-empty"]],
+  [SK('name: "a<b"\ndescription: d'), ["name-angle"]],
+  [SK('name: "a  b"\ndescription: d'), ["name-spaces"]],
+  [SK('name: " a"\ndescription: d'), ["name-spaces"]],
+  [SK('name: "a' + String.fromCharCode(8203) + 'b"\ndescription: d'), ["name-hidden"]],
+  [SK("name: a\ndescription: " + rep(1536)), ["clean"]],
+  [SK("name: a\ndescription: " + rep(1537)), ["desc-long"]],
+  [SK("name: a\ndescription: " + rep(1000) + "\nwhen_to_use: " + rep(537)), ["desc-long"]],
+  [SK("name: a\ndescription: " + rep(1000) + "\nwhen_to_use: " + rep(536)), ["clean"]],
+  [SK('name: a\ndescription: "use <file> here"'), ["desc-angle"]],
+  [SK("name: a\ndescription: d\nwhen_to_use: when asked\ndisable-model-invocation: true"), ["when-unused"]],
+  [SK("name: a\ndescription: d\nwhen_to_use: when asked"), ["clean"]],
+  [SK("name: a\ndescription: d\nagent: Explore"), ["agent-nofork"]],
+  [SK("name: a\ndescription: d\nagent: Explore\ncontext: fork"), ["clean"]],
+  [SK("name: a\ndescription: d\narguments:\n  - issue\n  - branch", "\nFix $issue on $branch.\n"), ["clean"]],
+  [SK("name: a\ndescription: d\narguments: issue branch", "\nFix $issue.\n"), ["arg-unused"]],
+  [SK("name: a\ndescription: d\narguments: [my-arg]", "\nFix it.\n"), ["arg-name"]],
+  [SK('name: a\ndescription: d\nargument-hint: "[issue]"', "\nFix it.\n"), ["hint-unused"]],
+  [SK('name: a\ndescription: d\nargument-hint: "[issue]"', "\nFix $ARGUMENTS.\n"), ["clean"]],
+  [SK("name: a\ndescription: d", "\nIt costs $5.00 a month.\n"), ["dollar"]],
+  [SK("name: a\ndescription: d", "\nIt costs \\$5.00 a month.\n"), ["clean"]],
+  [SK("name: a\ndescription: d", "\nBranch:!`git branch`\n"), ["bang-inline"]],
+  [SK("name: a\ndescription: d", "\nBranch: !`git branch`\n"), ["bang-info", "clean"]],
+  [SK("name: a\ndescription: d", "\n" + new Array(501).join("line\n")), ["too-long"]],
+  [SK("name: a\ndescription: d", "\n" + new Array(496).join("line\n")), ["clean"]],
+  [SK("name: a\ndescription: d", "\n  \n"), ["body-empty"]],
+  [SK("name: a\ndescription: d\nallowed_tools: Read\nwhenToUse: x"), ["field-case"]],
+  [SK("name: a\ndescription: d\nallowed-tools: Read, Grep"), ["clean"]]
+];
+SKC.forEach(function (c, i) { expect("skill case " + i, codes(skill.check(c[0]), []), c[1]); });
+
 // 3. the command line, on a temporary project
 var tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ccl-"));
 expect("cli empty folder", cli.run([tmp]).code, 0);
@@ -79,6 +118,12 @@ fs.writeFileSync(path.join(tmp, ".claude-plugin", "plugin.json"), "{}");
 fs.writeFileSync(path.join(tmp, "agents", "p.md"), A("name: p\ndescription: b\npermissionMode: plan"));
 j = JSON.parse(cli.run([tmp, "--json"]).text);
 expect("cli plugin agent", codes(j.files[2].findings, []), ["plugin-ignored"]);
+fs.mkdirSync(path.join(tmp, ".claude", "skills", "review"), {recursive: true});
+fs.writeFileSync(path.join(tmp, ".claude", "skills", "review", "SKILL.md"), SK('name: "a<b"\ndescription: d'));
+fs.writeFileSync(path.join(tmp, ".claude", "skills", "review", "notes.md"), "not a skill file");
+j = JSON.parse(cli.run([tmp, "--json"]).text);
+var sk = j.files.filter(function (f) { return f.kind === "skill"; });
+expect("cli skill", [sk.length, sk[0].file, codes(sk[0].findings, [])], [1, ".claude/skills/review/SKILL.md", ["name-angle"]]);
 fs.rmSync(tmp, {recursive: true, force: true});
 
 console.log(count + " checks, " + fails + " failed");
