@@ -1,0 +1,406 @@
+[
+ {
+  "text": "",
+  "codes": [
+   "empty"
+  ]
+ },
+ {
+  "text": "   \n",
+  "codes": [
+   "empty"
+  ]
+ },
+ {
+  "text": "{",
+  "codes": [
+   "json"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"a\": {\"command\": \"npx\",}}}",
+  "codes": [
+   "json",
+   "json-comma"
+  ]
+ },
+ {
+  "text": "// my servers\n{\"mcpServers\": {}}",
+  "codes": [
+   "json",
+   "json-comment"
+  ]
+ },
+ {
+  "text": "[]",
+  "codes": [
+   "root"
+  ]
+ },
+ {
+  "text": "\"x\"",
+  "codes": [
+   "root"
+  ]
+ },
+ {
+  "text": "null",
+  "codes": [
+   "root"
+  ]
+ },
+ {
+  "text": "{}",
+  "codes": [
+   "no-mcpservers"
+  ]
+ },
+ {
+  "text": "{\"github\": {\"command\": \"npx\"}}",
+  "codes": [
+   "no-mcpservers"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": []}",
+  "codes": [
+   "mcpservers-type"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {}}",
+  "codes": [
+   "no-servers"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"a\": {\"command\": \"npx\"}}, \"servers\": {}}",
+  "codes": [
+   "top-extra"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"command\": \"npx\", \"args\": [\"-y\", \"x\"], \"env\": {\"A\": \"1\"}}}}",
+  "codes": [
+   "clean"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"type\": \"http\", \"url\": \"https://api.example.com/mcp\", \"headers\": {\"Authorization\": \"Bearer ${API_KEY}\"}}}}",
+  "codes": [
+   "clean"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"type\": \"streamable-http\", \"url\": \"https://api.example.com/mcp\"}}}",
+  "codes": [
+   "clean"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"type\": \"stdio\", \"command\": \"node\", \"args\": [\"s.js\"]}}}",
+  "codes": [
+   "clean"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"type\": \"ws\", \"url\": \"wss://mcp.example.com/socket\", \"alwaysLoad\": true, \"timeout\": 600000}}}",
+  "codes": [
+   "clean"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"type\": \"http\", \"url\": \"${API_BASE_URL:-https://api.example.com}/mcp\", \"discoveryCache\": false, \"headersHelper\": \"/opt/bin/h.sh\"}}}",
+  "codes": [
+   "clean"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"url\": \"https://api.example.com/mcp\"}}}",
+  "codes": [
+   "url-no-type"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"url\": \"https://api.example.com/mcp\", \"command\": \"npx\"}}}",
+  "codes": [
+   "url-no-type"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {}}}",
+  "codes": [
+   "no-command"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"command\": \"\"}}}",
+  "codes": [
+   "command-type"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"command\": [\"npx\"]}}}",
+  "codes": [
+   "command-type"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"command\": \"npx\", \"args\": \"-y x\"}}}",
+  "codes": [
+   "args-type"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"command\": \"npx\", \"args\": [\"-p\", 8080]}}}",
+  "codes": [
+   "args-type"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"command\": \"npx\", \"env\": {\"PORT\": 8080}}}}",
+  "codes": [
+   "env-type"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"type\": \"http\"}}}",
+  "codes": [
+   "no-url"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"type\": \"http\", \"url\": \"\"}}}",
+  "codes": [
+   "url-type"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"type\": \"http\", \"url\": \"api.example.com/mcp\"}}}",
+  "codes": [
+   "url-scheme"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"type\": \"ws\", \"url\": \"https://x.example/s\"}}}",
+  "codes": [
+   "url-scheme"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"type\": \"sse\", \"url\": \"https://x.example/sse\"}}}",
+  "codes": [
+   "sse"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"type\": \"sdk\"}}}",
+  "codes": [
+   "sdk"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"type\": \"HTTP\", \"url\": \"https://x.example\"}}}",
+  "codes": [
+   "type-unknown"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"type\": 5, \"url\": \"https://x.example\"}}}",
+  "codes": [
+   "type-unknown"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"type\": \"http\", \"url\": \"https://x.example\", \"headers\": {\"X\": 1}}}}",
+  "codes": [
+   "headers-type"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"command\": \"npx\", \"timeout\": 30}}}",
+  "codes": [
+   "timeout"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"command\": \"npx\", \"timeout\": \"60000\"}}}",
+  "codes": [
+   "timeout"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"command\": \"npx\", \"timeout\": 1000}}}",
+  "codes": [
+   "clean"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"command\": \"npx\", \"alwaysLoad\": \"true\"}}}",
+  "codes": [
+   "alwaysload-type"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"type\": \"http\", \"url\": \"https://x.example\", \"oauth\": {\"scopes\": [\"a\", \"b\"]}}}}",
+  "codes": [
+   "oauth-scopes"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"type\": \"http\", \"url\": \"https://x.example\", \"oauth\": {\"scopes\": \"a b\", \"callbackPort\": 8080, \"clientId\": \"c\"}}}}",
+  "codes": [
+   "clean"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"type\": \"http\", \"url\": \"https://x.example\", \"oauth\": {\"authServerMetadataUrl\": \"http://auth.example/x\"}}}}",
+  "codes": [
+   "oauth-meta"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"type\": \"http\", \"url\": \"https://x.example\", \"oauth\": {\"callbackPort\": \"8080\"}}}}",
+  "codes": [
+   "oauth-port"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"type\": \"http\", \"url\": \"https://x.example\", \"oauth\": \"yes\"}}}",
+  "codes": [
+   "oauth-type"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"command\": \"npx\", \"arg\": [\"-y\"]}}}",
+  "codes": [
+   "field-unknown"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"type\": \"http\", \"url\": \"https://x.example\", \"header\": {}}}}",
+  "codes": [
+   "field-unknown"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"workspace\": {\"command\": \"npx\"}}}",
+  "codes": [
+   "name-reserved"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"Claude Preview\": {\"command\": \"npx\"}}}",
+  "codes": [
+   "name-reserved"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"my server\": {\"command\": \"npx\"}}}",
+  "codes": [
+   "name-chars"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"a.b\": {\"command\": \"npx\"}}}",
+  "codes": [
+   "name-chars"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"__proto__\": {\"command\": \"npx\"}}}",
+  "codes": [
+   "clean"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"command\": \"npx \"}}}",
+  "codes": [
+   "hidden-ws"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"command\": \"npx\", \"args\": [\"x\\u200b\"]}}}",
+  "codes": [
+   "hidden-ws"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"type\": \"http\", \"url\": \"https://x.example\", \"headers\": {\"X-Team\": \"\\u00a0core\"}}}}",
+  "codes": [
+   "hidden-ws"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"type\": \"http\", \"url\": \"https://x.example\", \"headers\": {\"X-K\": \"${ANTHROPIC_API_KEY}\"}}}}",
+  "codes": [
+   "cred-var"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"type\": \"http\", \"url\": \"https://x.example/${NPM_TOKEN}\"}}}",
+  "codes": [
+   "cred-var"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"command\": \"npx\", \"env\": {\"ANTHROPIC_API_KEY\": \"${ANTHROPIC_API_KEY}\"}}}}",
+  "codes": [
+   "clean"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"command\": \"npx\", \"args\": [\"${CLAUDE_PROJECT_DIR}/x\"]}}}",
+  "codes": [
+   "project-dir"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"command\": \"npx\", \"args\": [\"${CLAUDE_PROJECT_DIR:-.}/x\"]}}}",
+  "codes": [
+   "clean"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"command\": \"${CLAUDE_PLUGIN_ROOT}/servers/db\"}}}",
+  "codes": [
+   "plugin-var"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"command\": \"npx\", \"args\": [\"$HOME/x\"]}}}",
+  "codes": [
+   "bare-var"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"command\": \"npx\", \"args\": [\"price is $5\"]}}}",
+  "codes": [
+   "clean"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"type\": \"http\", \"url\": \"https://x.example\", \"headers\": {\"Authorization\": \"Bearer abc123\"}}}}",
+  "codes": [
+   "secret-literal"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"command\": \"npx\", \"env\": {\"GITHUB_TOKEN\": \"ghp_abc\"}}}}",
+  "codes": [
+   "secret-literal"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"srv\": {\"command\": \"npx\", \"env\": {\"GITHUB_TOKEN\": \"\"}}}}",
+  "codes": [
+   "clean"
+  ]
+ },
+ {
+  "text": "{\"mcpServers\": {\"a\": \"npx\", \"b\": {\"command\": \"npx\"}}}",
+  "codes": [
+   "entry-type"
+  ]
+ }
+]
