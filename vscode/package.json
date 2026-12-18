@@ -1,0 +1,55 @@
+{
+  "name": "claude-setup-lint",
+  "displayName": "Claude Code Setup Lint",
+  "description": "Finds the mistakes that make Claude Code config files fail quietly: .mcp.json, settings.json permission rules, subagent and SKILL.md files. Errors appear as you type. No network, no dependencies.",
+  "version": "0.1.0",
+  "publisher": "machinebout",
+  "license": "MIT",
+  "icon": "icon.png",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Linters",
+    "AI"
+  ],
+  "keywords": [
+    "claude code",
+    "claude",
+    "mcp",
+    ".mcp.json",
+    "subagents",
+    "skills",
+    "lint"
+  ],
+  "activationEvents": [
+    "workspaceContains:.mcp.json",
+    "workspaceContains:.claude/**",
+    "workspaceContains:.claude-plugin/plugin.json"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "claudeSetupLint.checkWorkspace",
+        "title": "Claude Setup Lint: Check this workspace"
+      },
+      {
+        "command": "claudeSetupLint.setupAudit",
+        "title": "Claude Setup Lint: Get the setup fixed for you (paid audit)"
+      }
+    ]
+  },
+  "homepage": "https://github.com/machinebout/claude-setup-lint/tree/main/vscode",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/machinebout/claude-setup-lint.git"
+  },
+  "bugs": {
+    "url": "https://github.com/machinebout/claude-setup-lint/issues"
+  },
+  "galleryBanner": {
+    "color": "#14213d",
+    "theme": "dark"
+  }
+}

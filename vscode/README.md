@@ -1,0 +1,46 @@
+# Claude Code Setup Lint
+
+Claude Code often ignores a broken config file without telling you. Your MCP server never starts, a
+permission rule does nothing, or a subagent never shows up. This extension shows those mistakes as
+errors and warnings while you type, in these files:
+
+| File | Examples of what it catches |
+| --- | --- |
+| `.mcp.json` | `servers` instead of `mcpServers`, trailing commas and comments, a server without `command` or `url`, an unknown `type`, a secret typed straight into the file |
+| `.claude/settings.json`, `.claude/settings.local.json` | permission rules Claude Code skips or never matches, such as `Write(src/**)` (use `Edit`), `:*` in the middle of a rule, Windows paths, wildcards in an allow rule's tool name |
+| `.claude/agents/**/*.md` (and `agents/` of a plugin) | missing or unclosed frontmatter, empty name or description, invalid names such as `team:reviewer` |
+| `skills/**/SKILL.md` | unclosed frontmatter, an empty or too long description, declared arguments that are never used |
+
+The rules are the same as in the free command line tool, MCP server and GitHub Action
+[claude-setup-lint](https://github.com/machinebout/claude-setup-lint).
+
+## Use
+
+- Open a project that has any of the files above. Problems show in the editor and in the Problems panel.
+- Command palette: **Claude Setup Lint: Check this workspace** checks every matching file at once.
+- Each problem has a rule code (for example `no-mcpservers`) that links to the rule list.
+
+## Privacy
+
+Everything runs locally inside the editor. The extension sends nothing anywhere and has no dependencies.
+
+## Limits
+
+- It checks the files of the open workspace only, not your user level `~/.claude` files.
+- Version 0.1.0 was tested against a stand-in for the editor API (the rule engine itself has 170+ tests in the
+  command line tool), not yet inside a running editor. Please open an issue if something looks wrong.
+- It knows the config format of Claude Code as documented in December 2026. A new Claude Code release
+  may add keys it does not know yet; those are reported as checks, not errors.
+
+## Want it fixed for you?
+
+**Claude Code Setup Audit, US$49 per repository:** you send the repository, and within 3 days you get
+a pull request back: fixed config, permission rules for your stack, a tested guard hook against
+dangerous commands, a CLAUDE.md written from your real code, and a report of every finding. Late or
+not as described: full refund. [See a real sample and order](https://machinebout.github.io/claude-code-setup-audit/).
+
+Not affiliated with Anthropic. Claude and Claude Code are trademarks of Anthropic.
+
+## License
+
+MIT
