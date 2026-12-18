@@ -1,5 +1,7 @@
 # claude-setup-lint
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-machinebout-claude-setup-lint-8a25093f/badge.svg)](https://www.tensorblock.co/mcp/servers/github-machinebout-claude-setup-lint-8a25093f)
+
 A small command line tool that checks the Claude Code config files of a project for the mistakes that fail
 quietly: a server that never loads, a subagent file Claude Code skips, a secret committed to git.
 
