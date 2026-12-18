@@ -22,10 +22,13 @@ $ claude-setup-lint --quiet
 You need Node.js 18 or later.
 
 ```
-npx https://github.com/machinebout/claude-setup-lint/archive/refs/heads/main.tar.gz
+npx https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.2.0.tar.gz
 ```
 
 Or download this repository and run `node bin/cli.js path/to/project`.
+
+The address names a version on purpose: npx keeps a copy of what it downloaded from an address, so a fixed
+version gives the same result every time. Newer versions are listed under Tags.
 
 ```
 claude-setup-lint [folder] [--strict] [--json] [--quiet]
@@ -98,7 +101,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npx --yes https://github.com/machinebout/claude-setup-lint/archive/refs/heads/main.tar.gz --quiet
+      - run: npx --yes https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.2.0.tar.gz --quiet
 ```
 
 ## Limits, said plainly
