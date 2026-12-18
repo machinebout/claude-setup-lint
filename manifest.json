@@ -1,0 +1,34 @@
+{
+  "manifest_version": "0.3",
+  "name": "claude-setup-lint",
+  "display_name": "Claude Setup Lint",
+  "version": "0.4.0",
+  "description": "Checks a project's Claude Code config files (.mcp.json, permission rules, subagents, skills) for mistakes that fail quietly.",
+  "author": {
+    "name": "Machine Bout",
+    "url": "https://machinebout.github.io/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/machinebout/claude-setup-lint.git"
+  },
+  "homepage": "https://machinebout.github.io/claude-code-mcp-json/",
+  "license": "MIT",
+  "keywords": ["claude-code", "mcp", "lint", "subagents", "skills", "permissions"],
+  "server": {
+    "type": "node",
+    "entry_point": "bin/mcp-server.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/bin/mcp-server.js"]
+    }
+  },
+  "tools": [
+    {"name": "check_project", "description": "Checks the Claude Code config files of a project folder. Read only."},
+    {"name": "check_text", "description": "Checks the text of one config file before it is saved. Read only."}
+  ],
+  "compatibility": {
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": {"node": ">=18.0.0"}
+  }
+}

@@ -3,7 +3,8 @@
 A small command line tool that checks the Claude Code config files of a project for the mistakes that fail
 quietly: a server that never loads, a subagent file Claude Code skips, a secret committed to git.
 
-No dependencies. One command. Works in CI.
+No dependencies. Three ways to run it: a command, a GitHub Action, and an MCP server that lets Claude Code
+check its own setup.
 
 ```
 $ claude-setup-lint --quiet
@@ -22,7 +23,7 @@ $ claude-setup-lint --quiet
 You need Node.js 18 or later.
 
 ```
-npx https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.3.0.tar.gz
+npx https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.4.0.tar.gz
 ```
 
 Or download this repository and run `node bin/cli.js path/to/project`.
@@ -97,6 +98,39 @@ Exit code: `0` no errors, `1` errors found, `2` the folder does not exist.
 - a file longer than 500 lines
 - a field written in another style (`allowed_tools`, `whenToUse`)
 
+## Use it as an MCP server
+
+The same checks as two read-only tools, so Claude Code can check a config file before it saves it and check the
+whole project after a change:
+
+| Tool | What it does |
+| :- | :- |
+| `check_project` | checks every config file of a project folder (default: the folder the server runs in) |
+| `check_text` | checks the text of one file: `mcp`, `settings`, `agent`, `plugin-agent` or `skill` |
+
+Add it to a project:
+
+```
+claude mcp add --transport stdio setup-lint -- npx -y --package=https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.4.0.tar.gz claude-setup-lint-mcp
+```
+
+Or as an entry in `.mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "setup-lint": {
+      "command": "npx",
+      "args": ["-y", "--package=https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.4.0.tar.gz", "claude-setup-lint-mcp"]
+    }
+  }
+}
+```
+
+The server speaks MCP over stdio, has no dependencies and makes no network requests. An MCP bundle
+(`claude-setup-lint.mcpb`) is attached to each release, and the server is listed in the MCP registry as
+`io.github.machinebout/claude-setup-lint`.
+
 ## Use it in CI
 
 ```yaml
@@ -108,22 +142,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - run: npx --yes https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.3.0.tar.gz --quiet
+      - uses: machinebout/claude-setup-lint@v0.4.0
 ```
+
+Inputs, all optional: `folder` (default `.`), `strict` (`true` fails on CHECK findings too), `quiet` (`false` also
+prints files with no finding). The action runs the copy of the tool at that tag with the Node.js that is already on
+the runner, and downloads nothing else.
 
 ## Limits, said plainly
 
-- Version 0.3 does not read the `hooks` block of settings.json yet. The hooks generator below builds one.
+- Version 0.4 does not read the `hooks` block of settings.json yet. The hooks generator below builds one.
+- The MCP server was tested over stdio with 26 protocol checks (`node test/mcp-server-test.js`) and with the
+  official MCP Inspector client (tool list and a tool call). It was not run inside a Claude Code session by us.
+- The GitHub Action is written for Linux runners and was not run on GitHub Actions by us.
 - The frontmatter reader is small on purpose. It reads `key: value` lines, quoted strings, block scalars and simple
   lists. What it cannot read it lists as "not read" and leaves unchecked; it does not guess.
 - The rules come from the Claude Code documentation at code.claude.com/docs, read on 18 December 2026. If Claude
   Code changes a format, the documentation wins.
 - Tested with `node test/test.js`: 173 checks, among them the same 67 `.mcp.json` cases the web checker is tested
-  with (the `.mcp.json` and permission rules are built from the same code as the web pages). It was not run inside a Claude Code session, and the workflow above was
-  not run on GitHub Actions by us.
+  with (the `.mcp.json` and permission rules are built from the same code as the web pages).
 
 ## The same checks in a browser
 

@@ -1,0 +1,34 @@
+name: "Claude Setup Lint"
+description: "Checks a project's Claude Code config (.mcp.json, permission rules, subagents, skills) for mistakes that fail quietly."
+author: "Machine Bout"
+branding:
+  icon: "check-circle"
+  color: "green"
+inputs:
+  folder:
+    description: "The project folder to check."
+    required: false
+    default: "."
+  strict:
+    description: "Set to true to fail on CHECK findings too, not only on ERROR."
+    required: false
+    default: "false"
+  quiet:
+    description: "Set to false to also print the files that have no finding."
+    required: false
+    default: "true"
+runs:
+  using: "composite"
+  steps:
+    - name: Check the Claude Code config
+      shell: bash
+      env:
+        CSL_FOLDER: ${{ inputs.folder }}
+        CSL_STRICT: ${{ inputs.strict }}
+        CSL_QUIET: ${{ inputs.quiet }}
+      run: |
+        strict=""
+        quiet=""
+        if [ "$CSL_STRICT" = "true" ]; then strict="--strict"; fi
+        if [ "$CSL_QUIET" = "true" ]; then quiet="--quiet"; fi
+        node "$GITHUB_ACTION_PATH/bin/cli.js" "$CSL_FOLDER" $strict $quiet

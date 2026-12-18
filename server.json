@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.machinebout/claude-setup-lint",
+  "title": "Claude Setup Lint",
+  "description": "Checks Claude Code config (.mcp.json, permissions, subagents, skills) for quiet mistakes.",
+  "repository": {
+    "url": "https://github.com/machinebout/claude-setup-lint",
+    "source": "github"
+  },
+  "version": "0.4.0",
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/machinebout/claude-setup-lint/releases/download/v0.4.0/claude-setup-lint.mcpb",
+      "fileSha256": "a4956ad080b8d1abbec266a8219e75a4ac553d8a713915f60eb420003a0fd36e",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
