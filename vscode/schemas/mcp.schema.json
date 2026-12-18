@@ -1,0 +1,39 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Claude Code project MCP servers (.mcp.json)",
+  "description": "Project MCP servers for Claude Code. Errors are reported by Claude Code Setup Lint; this schema gives completion and hover help.",
+  "type": "object",
+  "properties": {
+    "mcpServers": {
+      "description": "One entry per server. The key is the server name: letters, numbers, hyphens and underscores.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "defaultSnippets": [
+          {"label": "Local server (stdio)", "body": {"command": "${1:npx}", "args": ["${2:-y}", "${3:package-name}"], "env": {}}},
+          {"label": "Remote server (http)", "body": {"type": "http", "url": "${1:https://example.com/mcp}", "headers": {"Authorization": "Bearer \\${${2:API_TOKEN}}"}}}
+        ],
+        "properties": {
+          "type": {"description": "Transport. Leave it out (or \"stdio\") for a local command. \"http\" for a remote server; \"sse\" is deprecated. An entry with a url but no type is read as stdio and fails.", "type": "string", "examples": ["stdio", "http", "sse", "ws"]},
+          "command": {"description": "Local (stdio) servers: the program that starts the server, for example \"npx\" or \"node\".", "type": "string"},
+          "args": {"description": "Local servers: the arguments, one string each.", "type": "array", "items": {"type": "string"}},
+          "env": {"description": "Local servers: environment variables, string values only. Use ${VAR} to read a variable instead of typing a secret into a shared file.", "type": "object", "additionalProperties": {"type": "string"}},
+          "url": {"description": "Remote servers: the address, http:// or https:// (ws:// or wss:// for type ws). Needs \"type\".", "type": "string"},
+          "headers": {"description": "Remote servers: request headers, string values. Reference secrets as ${VAR}.", "type": "object", "additionalProperties": {"type": "string"}},
+          "headersHelper": {"description": "A command whose output supplies the headers.", "type": "string"},
+          "timeout": {"description": "Milliseconds, at least 1000. Ten minutes is 600000.", "type": "number"},
+          "alwaysLoad": {"description": "true or false, without quotes.", "type": "boolean"},
+          "oauth": {
+            "description": "OAuth settings for a remote server.",
+            "type": "object",
+            "properties": {
+              "scopes": {"description": "One string, scopes separated by spaces (not a list).", "type": "string"},
+              "callbackPort": {"description": "Port number for the OAuth callback, without quotes.", "type": "integer"},
+              "authServerMetadataUrl": {"description": "Must use https://.", "type": "string"}
+            }
+          }
+        }
+      }
+    }
+  }
+}

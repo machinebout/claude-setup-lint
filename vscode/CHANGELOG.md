@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Completion and hover help in `.mcp.json` (bundled schema, no download): every server field explained, plus
+  ready snippets for a local server and a remote http server.
+- `.mcp.json` problems now sit on the line of the server they are about, not on the first line.
+
 ## 0.2.0
 
 Quick fixes (light bulb, or Ctrl+.): rename `"servers"` to `"mcpServers"` in `.mcp.json`, and change

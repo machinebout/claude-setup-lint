@@ -38,11 +38,22 @@ function plain(s) {
     .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&#39;/g, "'").replace(/&amp;/g, "&");
 }
 
+// .mcp.json findings carry no line number but start with the server name ("name": ...): put them on the line
+// where that server's key is written. Returns a 1 based line number, or 0 when not found.
+function lineOf(doc, text, code) {
+  var m = /^"([^"]+)": /.exec(String(text));
+  var key = m ? "\"" + m[1] + "\"" : (code === "no-mcpservers" ? "\"servers\"" : null);
+  if (!key) return 0;
+  var all = doc.getText().split("\n");
+  for (var i = 0; i < all.length; i++) if (all[i].indexOf(key) >= 0 && /"\s*:/.test(all[i].slice(all[i].indexOf(key)))) return i + 1;
+  return 0;
+}
+
 function toDiagnostics(found, doc) {
   var out = [];
   found.forEach(function (x) {
     if (x.level !== "bad" && x.level !== "warn") return;
-    var line = Math.max(0, Math.min((x.line || 1) - 1, doc.lineCount - 1));
+    var line = Math.max(0, Math.min((x.line || lineOf(doc, x.text, x.code) || 1) - 1, doc.lineCount - 1));
     var range = doc.lineAt(line).range;
     var sev = x.level === "bad" ? vscode.DiagnosticSeverity.Error : vscode.DiagnosticSeverity.Warning;
     var d = new vscode.Diagnostic(range, plain(x.text), sev);
