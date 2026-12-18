@@ -189,4 +189,7 @@ Free, nothing is uploaded:
 Ready-made, tested files to start from (6 skills, 4 subagents, two safety hooks, a settings example): the
 [Claude Code Starter Kit](https://machinebout.gumroad.com/l/claude-code-starter-kit), pay what you want from $2.
 
+For teams: [Claude Code Team Guardrails](https://machinebout.github.io/claude-code-team-guardrails/), guard hooks that catch
+what permission rules miss, settings presets, managed settings templates and a policy template (US$19).
+
 MIT licence. Made by Machine Bout. An independent tool, not affiliated with or endorsed by Anthropic.
