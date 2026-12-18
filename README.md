@@ -196,6 +196,11 @@ Ready-made, tested files to start from (6 skills, 4 subagents, two safety hooks,
 For teams: [Claude Code Team Guardrails](https://machinebout.github.io/claude-code-team-guardrails/), guard hooks that catch
 what permission rules miss, settings presets, managed settings templates and a policy template (US$19).
 
+Done for you: the [Claude Code Setup Audit](https://machinebout.gumroad.com/l/claude-code-setup-audit). Send a
+repository and get a pull request back within 3 days: every config file checked and corrected, permission rules for
+your stack, guard hooks with their tests, a CLAUDE.md written from the repository, and AUDIT.md with every finding
+(US$49 per repository, full refund if it is late or not as described).
+
 ## Glama listing
 
 [![machinebout/claude-setup-lint MCP server](https://glama.ai/mcp/servers/machinebout/claude-setup-lint/badges/score.svg)](https://glama.ai/mcp/servers/machinebout/claude-setup-lint)
