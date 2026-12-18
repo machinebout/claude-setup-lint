@@ -121,8 +121,8 @@ jobs:
   lists. What it cannot read it lists as "not read" and leaves unchecked; it does not guess.
 - The rules come from the Claude Code documentation at code.claude.com/docs, read on 18 December 2026. If Claude
   Code changes a format, the documentation wins.
-- Tested with `node test/test.js`: 139 checks, among them the same 67 `.mcp.json` cases the web checker is tested
-  with (both are built from one rule set). It was not run inside a Claude Code session, and the workflow above was
+- Tested with `node test/test.js`: 173 checks, among them the same 67 `.mcp.json` cases the web checker is tested
+  with (the `.mcp.json` and permission rules are built from the same code as the web pages). It was not run inside a Claude Code session, and the workflow above was
   not run on GitHub Actions by us.
 
 ## The same checks in a browser
