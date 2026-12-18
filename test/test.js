@@ -1,0 +1,86 @@
+"use strict";
+// node test/test.js   (no dependencies)
+var fs = require("fs");
+var os = require("os");
+var path = require("path");
+var mcp = require("../lib/mcp.js");
+var agent = require("../lib/agent.js");
+var cli = require("../bin/cli.js");
+
+var fails = 0, count = 0;
+function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+function codes(list, drop) { var s = {}; list.forEach(function (x) { if (drop.indexOf(x.code) < 0) s[x.code] = 1; }); return Object.keys(s).sort(); }
+function expect(label, got, want) { count++; if (!same(got, want)) { fails++; console.log("FAIL " + label + "\n   got  " + JSON.stringify(got) + "\n   want " + JSON.stringify(want)); } }
+
+// 1. .mcp.json rules: the same cases the web checker is tested with
+var cases = JSON.parse(fs.readFileSync(path.join(__dirname, "mcp-cases.json"), "utf8"));
+cases.forEach(function (c, i) { expect("mcp case " + i + " " + c.text.slice(0, 60), codes(mcp.check(c.text), ["summary"]), c.codes); });
+
+// 2. subagent rules
+function A(front, body) { return "---\n" + front + "\n---\n" + (body === undefined ? "\nYou are a reviewer.\n" : body); }
+var AG = [
+  [A("name: code-reviewer\ndescription: Reviews code. Use proactively.\ntools: Read, Glob, Grep\nmodel: sonnet"), {}, ["clean"]],
+  [A('name: "code-reviewer"\ndescription: "Has a colon: and a # hash"\ntools:\n  - "Read"\n  - Grep'), {}, ["clean"]],
+  [A("name: a\ndescription: >\n  Reviews code\n  after changes."), {}, ["clean"]],
+  ["# Just a prompt\n\nNo frontmatter here.\n", {}, ["no-frontmatter"]],
+  ["---\nname: a\ndescription: b\n\nbody without closing\n", {}, ["frontmatter-unclosed"]],
+  [A("description: Reviews code."), {}, ["name-empty"]],
+  [A("name:\ndescription: Reviews code."), {}, ["name-empty"]],
+  [A('name: ""\ndescription: Reviews code.'), {}, ["name-empty"]],
+  [A("name: team:reviewer\ndescription: Reviews code."), {}, ["name-colon"]],
+  [A('name: "team:reviewer"\ndescription: Reviews code.'), {}, ["name-colon"]],
+  [A("name: -reviewer\ndescription: Reviews code."), {}, ["name-dash"]],
+  [A("name: " + new Array(258).join("a") + "\ndescription: Reviews code."), {}, ["name-long"]],
+  [A("name: " + new Array(257).join("a") + "\ndescription: Reviews code."), {}, ["clean"]],
+  [A("name: a"), {}, ["desc-empty"]],
+  [A("name: a\ndescription:"), {}, ["desc-empty"]],
+  [A("name: a\ndescription: b\nTools: Read"), {}, ["field-case"]],
+  [A("name: a\ndescription: b\npermission_mode: plan\nmax-turns: 5\ndisallowed_tools: Write"), {}, ["field-case"]],
+  [A("name: a\ndescription: b\nsomethingNew: 1"), {}, ["clean"]],
+  [A("name: a\ndescription: b\ntools: Read, AskUserQuestion"), {}, ["tools-removed"]],
+  [A("name: a\ndescription: b\ntools: [Read, ExitPlanMode]"), {}, ["tools-removed"]],
+  [A("name: a\ndescription: b\ntools: Read, Write\ndisallowedTools:\n  - Write"), {}, ["tools-both"]],
+  [A("name: a\ndescription: b\npermissionMode: plan"), {plugin: true}, ["plugin-ignored"]],
+  [A("name: a\ndescription: b\npermissionMode: plan"), {}, ["clean"]],
+  [A("name: a\ndescription: b\nhooks:\n  PreToolUse:\n    - matcher: Bash"), {plugin: true}, ["plugin-ignored"]],
+  [A("name: a\ndescription: b\npermissionMode: bypassPermissions"), {}, ["bypass"]],
+  [A("name: a\ndescription: b", "\n   \n"), {}, ["body-empty"]],
+  [A("name: a\ndescription: b\nmcpServers: {x: 1}"), {}, ["clean", "not-read"]]
+];
+AG.forEach(function (c, i) { if (c[2] === null) return; expect("agent case " + i, codes(agent.check(c[0], c[1]), []), c[2]); });
+expect("agent CRLF", codes(agent.check("---\r\nname: a\r\ndescription: b\r\n---\r\n\r\nPrompt.\r\n", {}), []), ["clean"]);
+expect("agent line number", agent.check(A("description: b\nname: x:y"), {}).filter(function (x) { return x.code === "name-colon"; })[0].line, 3);
+
+// 3. the command line, on a temporary project
+var tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ccl-"));
+expect("cli empty folder", cli.run([tmp]).code, 0);
+expect("cli missing folder", cli.run([path.join(tmp, "nope")]).code, 2);
+expect("cli unknown flag", cli.run([tmp, "--nope"]).code, 2);
+fs.mkdirSync(path.join(tmp, ".claude", "agents", "team"), {recursive: true});
+fs.writeFileSync(path.join(tmp, ".mcp.json"), JSON.stringify({mcpServers: {files: {command: "npx", args: ["-y", "x"]}}}));
+fs.writeFileSync(path.join(tmp, ".claude", "agents", "reviewer.md"), A("name: reviewer\ndescription: Reviews code."));
+var r = cli.run([tmp]);
+expect("cli clean code", r.code, 0);
+expect("cli clean summary", /2 files checked: 0 errors, 0 checks\.$/.test(r.text), true);
+fs.writeFileSync(path.join(tmp, ".claude", "agents", "team", "bad.md"), A("name: team:bad\ndescription: b\ntools: Read, AskUserQuestion"));
+fs.writeFileSync(path.join(tmp, ".mcp.json"), JSON.stringify({mcpServers: {api: {type: "sse", url: "https://x.example/sse"}}}));
+r = cli.run([tmp]);
+expect("cli error code", r.code, 1);
+expect("cli error summary", /3 files checked: 1 error, 2 checks\.$/.test(r.text), true);
+fs.unlinkSync(path.join(tmp, ".claude", "agents", "team", "bad.md"));
+expect("cli warn only", cli.run([tmp]).code, 0);
+expect("cli warn strict", cli.run([tmp, "--strict"]).code, 1);
+var j = JSON.parse(cli.run([tmp, "--json"]).text);
+expect("cli json", [j.errors, j.checks, j.files.length, j.files[0].file], [0, 1, 2, ".mcp.json"]);
+// plugin layout
+fs.mkdirSync(path.join(tmp, ".claude-plugin"));
+fs.mkdirSync(path.join(tmp, "agents"));
+fs.writeFileSync(path.join(tmp, ".claude-plugin", "plugin.json"), "{}");
+fs.writeFileSync(path.join(tmp, "agents", "p.md"), A("name: p\ndescription: b\npermissionMode: plan"));
+j = JSON.parse(cli.run([tmp, "--json"]).text);
+expect("cli plugin agent", codes(j.files[2].findings, []), ["plugin-ignored"]);
+fs.rmSync(tmp, {recursive: true, force: true});
+
+console.log(count + " checks, " + fails + " failed");
+console.log(fails ? "FAILED" : "ALL PASS");
+process.exitCode = fails ? 1 : 0;
