@@ -205,6 +205,7 @@ your stack, guard hooks with their tests, a CLAUDE.md written from the repositor
 ## Glama listing
 
 [![machinebout/claude-setup-lint MCP server](https://glama.ai/mcp/servers/machinebout/claude-setup-lint/badges/score.svg)](https://glama.ai/mcp/servers/machinebout/claude-setup-lint)
+[![Listed in Awesome MCP Servers](https://sagargupta.online/awesome-mcp-servers/badge.svg)](https://github.com/Sagargupta16/awesome-mcp-servers)
 
 The MCP server is listed on Glama: https://glama.ai/mcp/servers/machinebout/claude-setup-lint . There you can browse
 the server's tools and check its quality score, and test the server online with
