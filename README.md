@@ -192,4 +192,12 @@ Ready-made, tested files to start from (6 skills, 4 subagents, two safety hooks,
 For teams: [Claude Code Team Guardrails](https://machinebout.github.io/claude-code-team-guardrails/), guard hooks that catch
 what permission rules miss, settings presets, managed settings templates and a policy template (US$19).
 
+## Glama listing
+
+[![machinebout/claude-setup-lint MCP server](https://glama.ai/mcp/servers/machinebout/claude-setup-lint/badges/score.svg)](https://glama.ai/mcp/servers/machinebout/claude-setup-lint)
+
+The MCP server is listed on Glama: https://glama.ai/mcp/servers/machinebout/claude-setup-lint . There you can browse
+the server's tools and check its quality score, and test the server online with
+[MCP Inspector](https://glama.ai/mcp/inspector) before installing it.
+
 MIT licence. Made by Machine Bout. An independent tool, not affiliated with or endorsed by Anthropic.
