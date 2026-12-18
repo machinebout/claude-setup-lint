@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0
+
+Hooks in settings files: completion and hover help for all 35 hook events documented for Claude Code (December
+2026), what each matcher filters on, and every hook field (`timeout` is in seconds). Warnings for a misspelled
+event name such as `PreToolUSE` (Claude Code skips it without a message), an unknown hook `type`, and a hook
+without `type`.
+
 ## 0.6.0
 
 - Your user settings file `~/.claude/settings.json` is now checked with the rules for user settings (there a
