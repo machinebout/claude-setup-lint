@@ -1,0 +1,115 @@
+# claude-config-lint
+
+A small command line tool that checks the Claude Code config files of a project for the mistakes that fail
+quietly: a server that never loads, a subagent file Claude Code skips, a secret committed to git.
+
+No dependencies. One command. Works in CI.
+
+```
+$ claude-config-lint --quiet
+.mcp.json
+  ERROR  "api": has a "url" but no "type". Claude Code reads an entry with no type as a stdio server, so this is a configuration error. Add "type": "http".  [url-no-type]
+  CHECK  "api": looks like a secret typed straight into the file. A project .mcp.json is shared through version control: reference a variable such as ${API_KEY} instead.  [secret-literal]
+
+.claude/agents/team/reviewer.md
+  ERROR  line 2: The name contains a colon. Colons are reserved for plugin agents, and Claude Code skips the file.  [name-colon]
+
+2 files checked: 2 errors, 1 check.
+```
+
+## Run it
+
+You need Node.js 18 or later.
+
+```
+npx https://github.com/machinebout/claude-config-lint/archive/refs/heads/main.tar.gz
+```
+
+Or download this repository and run `node bin/cli.js path/to/project`.
+
+```
+claude-config-lint [folder] [--strict] [--json] [--quiet]
+
+  --strict   exit with code 1 on CHECK findings too, not only on ERROR
+  --json     print the findings as JSON
+  --quiet    print only files that have a finding
+```
+
+Exit code: `0` no errors, `1` errors found, `2` the folder does not exist.
+
+## What it reads
+
+| File | What |
+| :- | :- |
+| `.mcp.json` | project MCP servers |
+| `.claude/agents/**/*.md` | project subagents |
+| `agents/**/*.md` | plugin subagents, only when `.claude-plugin/plugin.json` exists |
+
+## What it catches
+
+**.mcp.json**
+
+- a `url` without a `type`, which Claude Code reads as a local (stdio) server
+- a missing `command` or `url`, an unknown `type`, the deprecated `sse` transport
+- reserved server names (`workspace`, `claude-in-chrome`, `computer-use`, `Claude Preview`, `Claude Browser`)
+- credential variables such as `${ANTHROPIC_API_KEY}` in a remote server's url or headers, which are read as empty
+- `$VAR` written without braces, and `${CLAUDE_PROJECT_DIR}` without the `:-.` default
+- a secret typed straight into a file that is shared through git
+- a `timeout` below 1000 ms, `oauth.scopes` written as a list, an `authServerMetadataUrl` without https
+- values that start or end with whitespace or hide an invisible character
+- invalid JSON, with a hint for trailing commas and comments
+
+**Subagent files**
+
+- no frontmatter block, or one that is never closed
+- a name that makes Claude Code skip the file (a colon, a leading hyphen, more than 256 characters)
+- a missing name or description
+- a field written in the wrong case or style (`Tools`, `permission_mode`, `max-turns`), which is ignored without an error
+- tools that are removed from every subagent even when listed
+- a tool listed under both `tools` and `disallowedTools`
+- `permissionMode`, `hooks` or `mcpServers` in a plugin subagent, where they are ignored
+- an empty system prompt
+
+## Use it in CI
+
+```yaml
+# .github/workflows/claude-config.yml
+name: Claude Code config
+on: [push, pull_request]
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npx --yes https://github.com/machinebout/claude-config-lint/archive/refs/heads/main.tar.gz --quiet
+```
+
+## Limits, said plainly
+
+- Version 0.1 does not read skills (`SKILL.md`), `settings.json` permissions or hooks yet. The browser tools below do.
+- The frontmatter reader is small on purpose. It reads `key: value` lines, quoted strings, block scalars and simple
+  lists. What it cannot read it lists as "not read" and leaves unchecked; it does not guess.
+- The rules come from the Claude Code documentation at code.claude.com/docs, read on 18 December 2026. If Claude
+  Code changes a format, the documentation wins.
+- Tested with `node test/test.js`: 107 checks, among them the same 67 `.mcp.json` cases the web checker is tested
+  with (both are built from one rule set). It was not run inside a Claude Code session, and the workflow above was
+  not run on GitHub Actions by us.
+
+## The same checks in a browser
+
+Free, nothing is uploaded:
+
+- [.mcp.json checker and builder](https://machinebout.github.io/claude-code-mcp-json/)
+- [Subagent generator](https://machinebout.github.io/claude-code-subagent-generator/)
+- [SKILL.md generator](https://machinebout.github.io/skill-md-generator/)
+- [Hooks generator](https://machinebout.github.io/claude-code-hooks/)
+- [Permissions builder](https://machinebout.github.io/claude-code-permissions/)
+- [CLAUDE.md generator](https://machinebout.github.io/claude-md-generator/)
+
+Ready-made, tested files to start from (6 skills, 4 subagents, two safety hooks, a settings example): the
+[Claude Code Starter Kit](https://machinebout.gumroad.com/l/claude-code-starter-kit), pay what you want from $2.
+
+MIT licence. Made by Machine Bout. An independent tool, not affiliated with or endorsed by Anthropic.
