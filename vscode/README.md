@@ -50,6 +50,15 @@ The `.mcp.json` error with its hover help:
 
 ![Error on "servers" in .mcp.json with the hover text and the Quick Fix link](https://raw.githubusercontent.com/machinebout/claude-setup-lint/main/vscode/images/1-mcp-error.png)
 
+## Troubleshooting guides
+
+Free guides for the problems this extension catches, each checked against the official Claude Code docs:
+[hook not running](https://machinebout.github.io/claude-code-hook-not-running/),
+[MCP server not connecting](https://machinebout.github.io/claude-code-mcp-server-not-connecting/),
+[permission rule not working](https://machinebout.github.io/claude-code-permission-rule-not-working/),
+[subagent not showing up](https://machinebout.github.io/claude-code-subagent-not-showing-up/) and
+[skill not loading](https://machinebout.github.io/claude-code-skill-not-loading/).
+
 ## Privacy
 
 Everything runs locally inside the editor. The extension sends nothing anywhere and has no dependencies.
