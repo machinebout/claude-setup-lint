@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.0
+
+New warnings `timeout-ms` (a hook `timeout` of 1000 or more: the field is in seconds, so 5000 is about 83 minutes) and `matcher-ignored` (a `matcher` on an event without matcher support, such as `Stop` or `UserPromptSubmit`, is silently ignored and the hook runs on every occurrence). Source: hooks reference, matcher table and common fields. Verified in VS Code 1.151.1.
+
 ## 0.13.0
 
 New error `hook-bare-handler`: a hook handler (`{"type": "command", "command": ...}`) placed straight under its event instead of inside a matcher group's `"hooks"` array, so it defines nothing to run (hooks reference, "Configuration": three levels of nesting). Quick fix "Wrap it in a matcher group" turns it into `{"hooks": [ ... ]}`, which runs on every occurrence of the event. New error `hook-no-handlers` for a matcher group without a `"hooks"` array. Verified in VS Code 1.151.1: the error on the right line, the quick fix offered and applied, no hook error after it.

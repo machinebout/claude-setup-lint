@@ -99,6 +99,9 @@ function statusLineFindings(text) {
 // debug-your-config.md, "Check hooks" and "Check common causes" (read 19 Dec 2026).
 var TOOL_NAMES = ["Bash", "Edit", "Write", "Read", "Glob", "Grep", "WebFetch", "WebSearch", "NotebookEdit", "Agent", "Task", "MultiEdit", "PowerShell"];
 var STOPS_FILE = ["PreToolUse", "PermissionRequest", "PreSkillShellCommand"];
+// hooks.md matcher table: "no matcher support, always fires on every occurrence"; a matcher there "is silently ignored".
+var NO_MATCHER = ["CwdChanged", "UserPromptSubmit", "PostToolBatch", "Stop", "TeammateIdle", "TaskCreated", "TaskCompleted",
+  "WorktreeCreate", "WorktreeRemove", "MessageDisplay"];
 function nthLine(text, re, n) {
   var lines = text.split("\n"), seen = 0;
   for (var i = 0; i < lines.length; i++) if (re.test(lines[i])) { if (seen === n) return i + 1; seen++; }
@@ -133,7 +136,20 @@ function configFindings(text) {
             (bare ? "Wrap it: {\"matcher\": \"Bash\", \"hooks\": [ this object ]}; without a matcher it runs on every " + ev + "." : "Put the handlers in \"hooks\": [ ... ].")});
         return;
       }
+      // hooks.md common fields: "timeout": "Seconds before canceling".
+      entry.hooks.forEach(function (h) {
+        if (!h || typeof h !== "object" || typeof h.timeout !== "number" || h.timeout < 1000) return;
+        out.push({level: "warn", code: "timeout-ms", line: nthLine(text, new RegExp("\"timeout\"\\s*:\\s*" + escRe(String(h.timeout)) + "(?![0-9])"), 0) || undefined,
+          text: "\"timeout\": " + h.timeout + " is in seconds, so this " + ev + " hook may run for " + Math.round(h.timeout / 60) +
+            " minutes before it is canceled. For " + h.timeout / 1000 + " seconds write " + h.timeout / 1000 + "."});
+      });
       var m = entry.matcher;
+      if (typeof m === "string" && m !== "" && m !== "*" && NO_MATCHER.indexOf(ev) >= 0) {
+        out.push({level: "warn", code: "matcher-ignored", line: nthLine(text, new RegExp("\"matcher\"\\s*:\\s*" + escRe(JSON.stringify(m))), 0) || undefined,
+          text: ev + " has no matcher support, so \"matcher\": " + JSON.stringify(m) + " is silently ignored and the hook runs on every " + ev +
+            ". Filter inside the hook script instead."});
+        return;
+      }
       if (Array.isArray(m)) {
         out.push({level: "bad", code: "matcher-array", line: nthLine(text, /"matcher"\s*:\s*\[/, arrays++) || undefined,
           text: "\"matcher\" must be one string, not an array: use \"Edit|Write\" to match several tools. Claude Code reports the entry as an invalid setting" +
