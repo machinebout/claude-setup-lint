@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.0
+
+New command "Claude Setup Lint: Team guardrails pack (paid hooks and presets)", a second button on the result of "Check this workspace" and a fifth walkthrough step, all opening the page of the US$19 Team Guardrails pack (hooks, presets, CI check). No change to the checks.
+
 ## 0.11.2
 
 New warning `claude-json-settings`: `permissions`, `hooks` or `env` at the top of `~/.claude.json`, which holds app state; Claude Code reads them from `~/.claude/settings.json` (Debug your configuration docs). Unit tested outside the editor only (the test would have to write a real `~/.claude.json`).

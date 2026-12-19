@@ -93,6 +93,15 @@ a pull request back: fixed config, permission rules for your stack, a tested gua
 dangerous commands, a CLAUDE.md written from your real code, and a report of every finding. Late or
 not as described: full refund. [See a real sample and order](https://machinebout.github.io/claude-code-setup-audit/).
 
+## Rather set it up yourself?
+
+**Claude Code Team Guardrails, US$19 one time:** four PreToolUse hooks with their tests (dangerous shell
+commands, secret files such as `.env` and keys, protected paths, an audit log) that read through the forms a
+`Bash(...)` permission rule misses, `.claude/settings.json` presets for 6 stacks, managed settings templates, a
+GitHub Actions check, review checklists and a policy template. Plain text, Node.js 18 or later, nothing phones
+home. [See what is inside](https://machinebout.github.io/claude-code-team-guardrails/). The command
+"Claude Setup Lint: Team guardrails pack" opens the same page.
+
 Not affiliated with Anthropic. Claude and Claude Code are trademarks of Anthropic.
 
 ## License

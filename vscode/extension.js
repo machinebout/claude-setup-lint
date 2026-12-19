@@ -11,6 +11,7 @@ var perms = require("./lib/permissions.js");
 var claudemd = require("./lib/claudemd.js");
 
 var AUDIT_URL = "https://machinebout.github.io/claude-code-setup-audit/";
+var PACK_URL = "https://machinebout.github.io/claude-code-team-guardrails/";
 var RULES_URL = "https://github.com/machinebout/claude-setup-lint#what-it-catches";
 
 // Which checker a file needs, from its path alone. Returns null for files this extension does not read.
@@ -294,14 +295,19 @@ function activate(context) {
           r.problems + (r.problems === 1 ? " problem." : " problems.");
         if (!r.files) msg = "Claude Setup Lint: no .mcp.json, settings, CLAUDE.md, subagent or skill files in this workspace.";
         var more = "Get it fixed for you";
-        return vscode.window.showInformationMessage(msg, more).then(function (pick) {
+        var pack = "Team guardrails pack";
+        return vscode.window.showInformationMessage(msg, more, pack).then(function (pick) {
           if (pick === more) vscode.env.openExternal(vscode.Uri.parse(AUDIT_URL));
+          if (pick === pack) vscode.env.openExternal(vscode.Uri.parse(PACK_URL));
           return r;
         });
       });
     }),
     vscode.commands.registerCommand("claudeSetupLint.setupAudit", function () {
       return vscode.env.openExternal(vscode.Uri.parse(AUDIT_URL));
+    }),
+    vscode.commands.registerCommand("claudeSetupLint.guardrailsPack", function () {
+      return vscode.env.openExternal(vscode.Uri.parse(PACK_URL));
     })
   );
   checkWorkspace(collection).catch(function () {});

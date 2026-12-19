@@ -2,7 +2,7 @@
   "name": "claude-setup-lint",
   "displayName": "Claude Code Setup Lint",
   "description": "Finds the mistakes that make Claude Code config files fail quietly: .mcp.json, settings.json permission rules and hooks, CLAUDE.md imports, subagent and SKILL.md files. Errors appear as you type. No network, no dependencies.",
-  "version": "0.11.2",
+  "version": "0.12.0",
   "publisher": "machinebout",
   "license": "MIT",
   "icon": "icon.png",
@@ -89,6 +89,13 @@
             "description": "A pull request with the fixed setup within 3 days, US$49 per repository, full refund if late.\n[See a sample and order](command:claudeSetupLint.setupAudit)",
             "media": { "markdown": "walkthrough/4-audit.md" },
             "completionEvents": ["onCommand:claudeSetupLint.setupAudit"]
+          },
+          {
+            "id": "pack",
+            "title": "Or do it yourself with the team pack",
+            "description": "Tested hooks that block dangerous shell commands and secret file reads, permission presets and a CI check, US$19 one time.\n[See what is inside](command:claudeSetupLint.guardrailsPack)",
+            "media": { "markdown": "walkthrough/5-pack.md" },
+            "completionEvents": ["onCommand:claudeSetupLint.guardrailsPack"]
           }
         ]
       }
@@ -101,6 +108,10 @@
       {
         "command": "claudeSetupLint.setupAudit",
         "title": "Claude Setup Lint: Get the setup fixed for you (paid audit)"
+      },
+      {
+        "command": "claudeSetupLint.guardrailsPack",
+        "title": "Claude Setup Lint: Team guardrails pack (paid hooks and presets)"
       }
     ]
   },
