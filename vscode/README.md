@@ -58,8 +58,11 @@ Free guides for the problems this extension catches, each checked against the of
 [permission rule not working](https://machinebout.github.io/claude-code-permission-rule-not-working/),
 [subagent not showing up](https://machinebout.github.io/claude-code-subagent-not-showing-up/),
 [skill not loading](https://machinebout.github.io/claude-code-skill-not-loading/),
-[CLAUDE.md not followed](https://machinebout.github.io/claude-md-not-working/) and
-[settings.json not applied](https://machinebout.github.io/claude-code-settings-not-applied/).
+[CLAUDE.md not followed](https://machinebout.github.io/claude-md-not-working/),
+[settings.json not applied](https://machinebout.github.io/claude-code-settings-not-applied/) and
+[plugin not loading](https://machinebout.github.io/claude-code-plugin-not-loading/).
+All of them, plus install, login, API error and MCP output limit guides, on one page:
+[Claude Code troubleshooting](https://machinebout.github.io/claude-code-troubleshooting/).
 
 ## Privacy
 
