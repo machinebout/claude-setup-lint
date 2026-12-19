@@ -9,7 +9,7 @@ errors and warnings while you type, in these files:
 | File | Examples of what it catches |
 | --- | --- |
 | `.mcp.json` | `servers` instead of `mcpServers`, trailing commas and comments, a server without `command` or `url`, an unknown `type`, a secret typed straight into the file |
-| `.claude/settings.json`, `.claude/settings.local.json` | permission rules Claude Code skips or never matches, such as `Write(src/**)` (use `Edit`), `:*` in the middle of a rule, Windows paths, wildcards in an allow rule's tool name |
+| `.claude/settings.json`, `.claude/settings.local.json` | permission rules Claude Code skips or never matches, such as `Write(src/**)` (use `Edit`), `:*` in the middle of a rule, Windows paths, wildcards in an allow rule's tool name; a misspelled hook event; a `statusLine` command with a backslashed Windows path (fails without a visible error under Git Bash) |
 | `.claude/agents/**/*.md` (and `agents/` of a plugin) | missing or unclosed frontmatter, empty name or description, invalid names such as `team:reviewer` |
 | `skills/**/SKILL.md` | unclosed frontmatter, an empty or too long description, declared arguments that are never used |
 | `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md` | `@path` imports of a file that does not exist (relative paths start from the file's own folder), imports written with backslashes or in quotes (Claude Code does not load those), a CLAUDE.md over the 200 lines the docs advise (shown as information). Paths inside backticks and code blocks are skipped, as Claude Code skips them. New in 0.9.0, editor only for now. |
@@ -63,6 +63,7 @@ Free guides for the problems this extension catches, each checked against the of
 [CLAUDE.md @import not working](https://machinebout.github.io/claude-md-import-not-working/),
 [AGENTS.md not read](https://machinebout.github.io/claude-code-agents-md-not-read/),
 [CLAUDE.md best practices](https://machinebout.github.io/claude-md-best-practices/),
+[status line not working](https://machinebout.github.io/claude-code-statusline-not-working/),
 [settings.json not applied](https://machinebout.github.io/claude-code-settings-not-applied/) and
 [plugin not loading](https://machinebout.github.io/claude-code-plugin-not-loading/).
 All of them, plus install, login, API error and MCP output limit guides, on one page:

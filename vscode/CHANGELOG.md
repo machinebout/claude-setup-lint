@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.0
+
+- New warning `statusline-backslash`: a `statusLine` command in settings with a Windows path written with backslashes. Per the Claude Code status line docs, on Windows the command runs through Git Bash when it is installed, which reads backslashes as escape characters, so it fails without a visible error. Verified inside VS Code 1.151 (warning on the command line).
+- README links the status line guide; 26 free guides.
+
 ## 0.9.2
 
 README links the new CLAUDE.md best practices guide; 25 free guides. No change to the checks.

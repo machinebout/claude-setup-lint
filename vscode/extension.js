@@ -80,9 +80,23 @@ function hookEventFindings(text) {
   });
 }
 
+// statusline.md, "Windows configuration": Git Bash treats unquoted backslashes as escape characters, so a Windows
+// path such as C:\Users\me\script.mjs loses its separators and the command fails without a visible error.
+function statusLineFindings(text) {
+  var obj;
+  try { obj = JSON.parse(text); } catch (e) { return []; }
+  var sl = obj && obj.statusLine;
+  if (!sl || typeof sl !== "object" || typeof sl.command !== "string") return [];
+  if (!/(^|[\s"'=])([A-Za-z]:\\|~\\|%[A-Za-z_]+%\\)/.test(sl.command)) return [];
+  var esc = JSON.stringify(sl.command).slice(1, -1), lines = text.split("\n"), line = 0;
+  for (var i = 0; i < lines.length; i++) if (lines[i].indexOf(esc) >= 0) { line = i + 1; break; }
+  return [{level: "warn", code: "statusline-backslash", line: line || undefined,
+    text: "statusLine command uses backslashes in a Windows path. On Windows, Claude Code runs it through Git Bash when Git Bash is installed, which reads backslashes as escape characters, so the command fails without a visible error. Use forward slashes (C:/Users/...) or ~."}];
+}
+
 function findings(kind, text, fsPath) {
   if (kind === "mcp") return mcp.check(text);
-  if (kind === "settings") return perms.check(text, fsPath ? scopeOf(fsPath) : "project").concat(hookEventFindings(text));
+  if (kind === "settings") return perms.check(text, fsPath ? scopeOf(fsPath) : "project").concat(hookEventFindings(text), statusLineFindings(text));
   if (kind === "skill") return skill.check(text);
   if (kind === "memory") return claudemd.check(text, fsPath, function (p) { try { return fs.statSync(p).isFile(); } catch (e) { return false; } });
   return agent.check(text, {plugin: kind === "plugin-agent"});
