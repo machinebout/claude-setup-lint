@@ -25,7 +25,7 @@ The rules are the same as in the free command line tool, MCP server and GitHub A
 - Completion and hover help for permission rules in `.claude/settings.json`: example allow, ask and deny rules
   written in the form Claude Code actually matches.
 - Hooks: completion for all 35 documented hook events, what each matcher filters on, every hook field, and a
-  warning for a misspelled event name such as `PreToolUSE`, which Claude Code skips without telling you.
+  warning for a misspelled event name such as `PreToolUSE`, which Claude Code skips (it only shows a Settings Warning when a session starts).
 - Quick fixes (light bulb or Ctrl+.) for the most common silent failures: `"servers"` renamed to
   `"mcpServers"`; a misspelled hook event renamed to the documented one (`PreToolUSE` to `PreToolUse`,
   `SesionStart` to `SessionStart`); `"type": "http"` added to a server that has a `url` but no type; a trailing comma removed; and a
@@ -37,7 +37,7 @@ The rules are the same as in the free command line tool, MCP server and GitHub A
 
 All taken in VS Code 1.151 on Windows with this extension running (December 2026).
 
-A misspelled hook event (`PreToolUSE`) in `.claude/settings.json`, which Claude Code skips without a word, with
+A misspelled hook event (`PreToolUSE`) in `.claude/settings.json`, which Claude Code skips (only a Settings Warning at session start tells you), with
 the one click fix, and a `Write(...)` deny rule that never matches:
 
 ![Error on PreToolUSE with the quick fix "Rename PreToolUSE to PreToolUse" and the list of valid hook events](https://raw.githubusercontent.com/machinebout/claude-setup-lint/main/vscode/images/3-hook-typo.png)
