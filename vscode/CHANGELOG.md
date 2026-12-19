@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0
+
+- New error `hook-event`: a hook listed under an event name Claude Code does not know (for example `PreToolUSE`
+  or `SesionStart`) never runs. The error names the closest documented event.
+- New quick fix: rename that event to the documented one. Verified inside VS Code 1.151 (Windows): after the fix
+  the file has `PreToolUse` and no hook warning is left.
+- README: screenshots taken in VS Code 1.151 with the extension running.
+
 ## 0.7.2
 
 README only: a second test inside VS Code 1.151 confirmed the settings schema (hover help, hook event completion

@@ -33,9 +33,54 @@ function scopeOf(fsPath) {
   return (win ? p.toLowerCase().indexOf(userDir.toLowerCase()) : p.indexOf(userDir)) === 0 ? "user" : "project";
 }
 
+// Hook event names as documented (taken from the bundled settings schema, so there is one list only).
+var HOOK_EVENTS = (function () {
+  try {
+    var s = JSON.parse(fs.readFileSync(path.join(__dirname, "schemas", "settings.schema.json"), "utf8"));
+    return s.properties.hooks.propertyNames["enum"].slice();
+  } catch (e) { return []; }
+})();
+
+function editDistance(a, b) {
+  var prev = [], cur, i, j;
+  for (j = 0; j <= b.length; j++) prev[j] = j;
+  for (i = 1; i <= a.length; i++) {
+    cur = [i];
+    for (j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+// The closest documented event: same letters in another case first, else at most 2 edits away.
+function closestEvent(name) {
+  var low = name.toLowerCase(), best = null, bestD = 3;
+  for (var i = 0; i < HOOK_EVENTS.length; i++) {
+    if (HOOK_EVENTS[i].toLowerCase() === low) return HOOK_EVENTS[i];
+    var d = editDistance(low, HOOK_EVENTS[i].toLowerCase());
+    if (d < bestD) { bestD = d; best = HOOK_EVENTS[i]; }
+  }
+  return best;
+}
+
+// A hook under an event name Claude Code does not know never runs, and nothing says so.
+function hookEventFindings(text) {
+  var obj;
+  try { obj = JSON.parse(text); } catch (e) { return []; }
+  if (!obj || typeof obj.hooks !== "object" || Array.isArray(obj.hooks) || !HOOK_EVENTS.length) return [];
+  return Object.keys(obj.hooks).filter(function (k) { return HOOK_EVENTS.indexOf(k) < 0; }).map(function (k) {
+    var near = closestEvent(k);
+    return {level: "bad", code: "hook-event",
+      text: JSON.stringify(k) + ": not a hook event Claude Code knows, so these hooks never run." +
+        (near ? " Did you mean " + JSON.stringify(near) + "?" : " Event names are case sensitive.")};
+  });
+}
+
 function findings(kind, text, fsPath) {
   if (kind === "mcp") return mcp.check(text);
-  if (kind === "settings") return perms.check(text, fsPath ? scopeOf(fsPath) : "project");
+  if (kind === "settings") return perms.check(text, fsPath ? scopeOf(fsPath) : "project").concat(hookEventFindings(text));
   if (kind === "skill") return skill.check(text);
   return agent.check(text, {plugin: kind === "plugin-agent"});
 }
@@ -94,6 +139,11 @@ function fixesFor(code, message, text) {
   if (code === "url-no-type" && (m = /^"([^"]+)": /.exec(message))) {
     var re = new RegExp("\"" + escRe(m[1]) + "\"\\s*:\\s*\\{"), k = re.exec(text);
     if (k) out.push({title: "Add \"type\": \"http\"", at: k.index + k[0].length, len: 0, to: " \"type\": \"http\","});
+  }
+  // a misspelled hook event with one clear match: rename the key
+  if (code === "hook-event" && (m = /^"([^"]+)": .*Did you mean "([^"]+)"\?/.exec(message))) {
+    var hk = new RegExp("\"" + escRe(m[1]) + "\"(?=\\s*:)").exec(text);
+    if (hk) out.push({title: "Rename \"" + m[1] + "\" to \"" + m[2] + "\"", at: hk.index, len: hk[0].length, to: "\"" + m[2] + "\""});
   }
   // trailing comma before a closing bracket: remove the first one
   if (code === "json-comma" && (k = /,(\s*[}\]])/.exec(text))) {
@@ -182,4 +232,4 @@ function activate(context) {
 
 function deactivate() {}
 
-module.exports = {activate: activate, deactivate: deactivate, kindOf: kindOf, scopeOf: scopeOf, findings: findings, fixesFor: fixesFor, codeActions: codeActions};
+module.exports = {activate: activate, deactivate: deactivate, kindOf: kindOf, scopeOf: scopeOf, findings: findings, fixesFor: fixesFor, codeActions: codeActions, closestEvent: closestEvent};

@@ -4,6 +4,8 @@ Claude Code often ignores a broken config file without telling you. Your MCP ser
 permission rule does nothing, or a subagent never shows up. This extension shows those mistakes as
 errors and warnings while you type, in these files:
 
+![An .mcp.json that uses "servers": the extension marks it as an error and offers the quick fix "Rename servers to mcpServers"](https://raw.githubusercontent.com/machinebout/claude-setup-lint/main/vscode/images/2-quick-fix.png)
+
 | File | Examples of what it catches |
 | --- | --- |
 | `.mcp.json` | `servers` instead of `mcpServers`, trailing commas and comments, a server without `command` or `url`, an unknown `type`, a secret typed straight into the file |
@@ -25,10 +27,28 @@ The rules are the same as in the free command line tool, MCP server and GitHub A
 - Hooks: completion for all 35 documented hook events, what each matcher filters on, every hook field, and a
   warning for a misspelled event name such as `PreToolUSE`, which Claude Code skips without telling you.
 - Quick fixes (light bulb or Ctrl+.) for the most common silent failures: `"servers"` renamed to
-  `"mcpServers"`; `"type": "http"` added to a server that has a `url` but no type; a trailing comma removed; and a
+  `"mcpServers"`; a misspelled hook event renamed to the documented one (`PreToolUSE` to `PreToolUse`,
+  `SesionStart` to `SessionStart`); `"type": "http"` added to a server that has a `url` but no type; a trailing comma removed; and a
   `Write(path)` or `Grep(path)` permission rule changed to the `Edit(path)` or `Read(path)` rule that Claude Code
   actually matches.
 - Each problem has a rule code (for example `no-mcpservers`) that links to the rule list.
+
+## Screenshots
+
+All taken in VS Code 1.151 on Windows with this extension running (December 2026).
+
+A misspelled hook event (`PreToolUSE`) in `.claude/settings.json`, which Claude Code skips without a word, with
+the one click fix, and a `Write(...)` deny rule that never matches:
+
+![Error on PreToolUSE with the quick fix "Rename PreToolUSE to PreToolUse" and the list of valid hook events](https://raw.githubusercontent.com/machinebout/claude-setup-lint/main/vscode/images/3-hook-typo.png)
+
+A subagent named `team:reviewer`, which Claude Code skips because colons are reserved for plugin agents:
+
+![Error on a subagent name that contains a colon](https://raw.githubusercontent.com/machinebout/claude-setup-lint/main/vscode/images/4-subagent-name.png)
+
+The `.mcp.json` error with its hover help:
+
+![Error on "servers" in .mcp.json with the hover text and the Quick Fix link](https://raw.githubusercontent.com/machinebout/claude-setup-lint/main/vscode/images/1-mcp-error.png)
 
 ## Privacy
 
@@ -40,7 +60,7 @@ Everything runs locally inside the editor. The extension sends nothing anywhere 
   rules for user settings) when you open it in the editor. `~/.claude.json` is not checked.
 - Verified by an automated test inside VS Code 1.151 (Windows): the live checks on `.mcp.json`, settings and
   subagent files, each problem on the right line, the `"servers"` to `"mcpServers"` quick fix (0 errors after
-  it), and in settings files the hover help, the completion of hook event names and the warning for `PreToolUSE`.
+  it), the hook event rename (`PreToolUSE` to `PreToolUse`, no hook warning after it), and in settings files the hover help, the completion of hook event names and the warning for `PreToolUSE`.
   The other quick fixes and the `.mcp.json` completion are tested outside the editor only. Please open an issue
   if something looks wrong.
 - It knows the config format of Claude Code as documented in December 2026. A new Claude Code release
