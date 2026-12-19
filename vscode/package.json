@@ -2,7 +2,7 @@
   "name": "claude-setup-lint",
   "displayName": "Claude Code Setup Lint",
   "description": "Finds the mistakes that make Claude Code config files fail quietly: .mcp.json, settings.json permission rules and hooks, CLAUDE.md imports, subagent and SKILL.md files. Errors appear as you type. No network, no dependencies.",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "publisher": "machinebout",
   "license": "MIT",
   "icon": "icon.png",
@@ -80,7 +80,7 @@
           {
             "id": "guides",
             "title": "Read the free troubleshooting guides",
-            "description": "22 guides, each checked against the official docs.\n[Open the guides](https://machinebout.github.io/claude-code-troubleshooting/)",
+            "description": "24 guides, each checked against the official docs.\n[Open the guides](https://machinebout.github.io/claude-code-troubleshooting/)",
             "media": { "markdown": "walkthrough/3-guides.md" }
           },
           {

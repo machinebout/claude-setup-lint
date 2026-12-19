@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.1
+
+README and walkthrough: links to two new free guides (CLAUDE.md @import not working, AGENTS.md not read), 24 guides in total. No change to the checks.
+
 ## 0.9.0
 
 - New: checks for `CLAUDE.md`, `CLAUDE.local.md` and `AGENTS.md` (from the Claude Code memory docs, read

@@ -60,6 +60,8 @@ Free guides for the problems this extension catches, each checked against the of
 [subagent not showing up](https://machinebout.github.io/claude-code-subagent-not-showing-up/),
 [skill not loading](https://machinebout.github.io/claude-code-skill-not-loading/),
 [CLAUDE.md not followed](https://machinebout.github.io/claude-md-not-working/),
+[CLAUDE.md @import not working](https://machinebout.github.io/claude-md-import-not-working/),
+[AGENTS.md not read](https://machinebout.github.io/claude-code-agents-md-not-read/),
 [settings.json not applied](https://machinebout.github.io/claude-code-settings-not-applied/) and
 [plugin not loading](https://machinebout.github.io/claude-code-plugin-not-loading/).
 All of them, plus install, login, API error and MCP output limit guides, on one page:
