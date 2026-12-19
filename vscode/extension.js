@@ -118,6 +118,21 @@ function configFindings(text) {
     if (!Array.isArray(hooks[ev])) return;
     hooks[ev].forEach(function (entry) {
       if (!entry || typeof entry !== "object") return;
+      // hooks.md "Configuration": three levels of nesting: hook event > matcher group > "hooks" array of handlers;
+      // an omitted matcher matches every occurrence (hooks.md matcher table).
+      if (!Array.isArray(entry.hooks) && !Array.isArray(entry)) {
+        var evLine = nthLine(text, new RegExp("\"" + escRe(ev) + "\"\\s*:"), 0), at = evLine;
+        if (typeof entry.command === "string" || typeof entry.url === "string") {
+          var needle = JSON.stringify(typeof entry.command === "string" ? entry.command : entry.url), ls = text.split("\n");
+          for (var k = evLine; k < ls.length; k++) if (ls[k].indexOf(needle) >= 0) { at = k + 1; break; }
+        }
+        var bare = entry.type !== undefined || entry.command !== undefined || entry.url !== undefined;
+        out.push({level: "bad", code: bare ? "hook-bare-handler" : "hook-no-handlers", line: at || undefined,
+          text: (bare ? "This " + ev + " entry is a hook handler placed directly under the event. " : "This " + ev + " entry has no \"hooks\" array. ") +
+            "Hooks have three levels: the event, then a matcher group, then a \"hooks\" array of handlers. As written it defines no handler, so nothing runs. " +
+            (bare ? "Wrap it: {\"matcher\": \"Bash\", \"hooks\": [ this object ]}; without a matcher it runs on every " + ev + "." : "Put the handlers in \"hooks\": [ ... ].")});
+        return;
+      }
       var m = entry.matcher;
       if (Array.isArray(m)) {
         out.push({level: "bad", code: "matcher-array", line: nthLine(text, /"matcher"\s*:\s*\[/, arrays++) || undefined,
@@ -227,7 +242,42 @@ function fixesFor(code, message, text) {
   if (code === "json-comma" && (k = /,(\s*[}\]])/.exec(text))) {
     out.push({title: "Remove the trailing comma", at: k.index, len: 1, to: ""});
   }
+  // a hook handler placed directly under its event: wrap the first such object in {"hooks": [ ... ]}
+  if (code === "hook-bare-handler" && (m = /^This (\S+) entry is a hook handler/.exec(message))) {
+    var span = bareHandlerSpan(text, m[1]);
+    if (span) out.push({title: "Wrap it in a matcher group ({\"hooks\": [ ... ]})", at: span[0], len: span[1] - span[0],
+      to: "{\"hooks\": [" + text.slice(span[0], span[1]) + "]}"});
+  }
   return out;
+}
+
+// end index of the JSON value starting at i (object or array), honouring strings; -1 if unbalanced
+function valueEnd(text, i) {
+  var depth = 0, inStr = false;
+  for (var j = i; j < text.length; j++) {
+    var c = text[j];
+    if (inStr) { if (c === "\\") j++; else if (c === "\"") inStr = false; continue; }
+    if (c === "\"") inStr = true;
+    else if (c === "{" || c === "[") depth++;
+    else if (c === "}" || c === "]") { depth--; if (depth === 0) return j + 1; }
+  }
+  return -1;
+}
+// [start, end) of the first object in the event's array that has no "hooks" array but a type, command or url
+function bareHandlerSpan(text, ev) {
+  var re = new RegExp("\"" + escRe(ev) + "\"\\s*:\\s*\\["), k = re.exec(text);
+  if (!k) return null;
+  var i = k.index + k[0].length - 1, end = valueEnd(text, i);
+  if (end < 0) return null;
+  for (var j = i + 1; j < end - 1; j++) {
+    if (text[j] !== "{") continue;
+    var e = valueEnd(text, j), o;
+    if (e < 0) return null;
+    try { o = JSON.parse(text.slice(j, e)); } catch (x) { o = null; }
+    if (o && !Array.isArray(o.hooks) && (o.type !== undefined || o.command !== undefined || o.url !== undefined)) return [j, e];
+    j = e - 1;
+  }
+  return null;
 }
 
 var codeActions = {

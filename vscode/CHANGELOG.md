@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0
+
+New error `hook-bare-handler`: a hook handler (`{"type": "command", "command": ...}`) placed straight under its event instead of inside a matcher group's `"hooks"` array, so it defines nothing to run (hooks reference, "Configuration": three levels of nesting). Quick fix "Wrap it in a matcher group" turns it into `{"hooks": [ ... ]}`, which runs on every occurrence of the event. New error `hook-no-handlers` for a matcher group without a `"hooks"` array. Verified in VS Code 1.151.1: the error on the right line, the quick fix offered and applied, no hook error after it.
+
 ## 0.12.0
 
 New command "Claude Setup Lint: Team guardrails pack (paid hooks and presets)", a second button on the result of "Check this workspace" and a fifth walkthrough step, all opening the page of the US$19 Team Guardrails pack (hooks, presets, CI check). No change to the checks.
