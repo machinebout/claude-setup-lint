@@ -94,9 +94,51 @@ function statusLineFindings(text) {
     text: "statusLine command uses backslashes in a Windows path. On Windows, Claude Code runs it through Git Bash when Git Bash is installed, which reads backslashes as escape characters, so the command fails without a visible error. Use forward slashes (C:/Users/...) or ~."}];
 }
 
+// debug-your-config.md, "Check hooks" and "Check common causes" (read 19 Dec 2026).
+var TOOL_NAMES = ["Bash", "Edit", "Write", "Read", "Glob", "Grep", "WebFetch", "WebSearch", "NotebookEdit", "Agent", "Task", "MultiEdit", "PowerShell"];
+var STOPS_FILE = ["PreToolUse", "PermissionRequest", "PreSkillShellCommand"];
+function nthLine(text, re, n) {
+  var lines = text.split("\n"), seen = 0;
+  for (var i = 0; i < lines.length; i++) if (re.test(lines[i])) { if (seen === n) return i + 1; seen++; }
+  return 0;
+}
+function configFindings(text) {
+  var obj, out = [], arrays = 0;
+  try { obj = JSON.parse(text); } catch (e) { return []; }
+  if (!obj || typeof obj !== "object") return [];
+  if (obj.mcpServers !== undefined) {
+    out.push({level: "warn", code: "settings-mcpservers", line: nthLine(text, /"mcpServers"\s*:/, 0) || undefined,
+      text: "settings.json does not read an \"mcpServers\" key, so these servers never appear. Put project servers in .mcp.json at the repository root, or run claude mcp add --scope user."});
+  }
+  var hooks = obj.hooks;
+  if (!hooks || typeof hooks !== "object" || Array.isArray(hooks)) return out;
+  Object.keys(hooks).forEach(function (ev) {
+    if (!Array.isArray(hooks[ev])) return;
+    hooks[ev].forEach(function (entry) {
+      if (!entry || typeof entry !== "object") return;
+      var m = entry.matcher;
+      if (Array.isArray(m)) {
+        out.push({level: "bad", code: "matcher-array", line: nthLine(text, /"matcher"\s*:\s*\[/, arrays++) || undefined,
+          text: "\"matcher\" must be one string, not an array: use \"Edit|Write\" to match several tools. Claude Code reports the entry as an invalid setting" +
+            (STOPS_FILE.indexOf(ev) >= 0 ? ", and under " + ev + " none of this file's other hooks load either." : ".")});
+      } else if (typeof m === "string") {
+        var bad = m.split(/[|,]/).map(function (s) { return s.trim(); }).filter(function (s) {
+          return TOOL_NAMES.some(function (t) { return t !== s && t.toLowerCase() === s; });
+        });
+        if (bad.length) {
+          var fix = bad.map(function (s) { return TOOL_NAMES.filter(function (t) { return t.toLowerCase() === s; })[0]; });
+          out.push({level: "warn", code: "matcher-case", line: nthLine(text, new RegExp("\"matcher\"\\s*:\\s*" + escRe(JSON.stringify(m))), 0) || undefined,
+            text: "\"matcher\": " + JSON.stringify(m) + " matches nothing: matching is case sensitive and tool names are capitalized. Use " + fix.map(function (x) { return JSON.stringify(x); }).join(", ") + "."});
+        }
+      }
+    });
+  });
+  return out;
+}
+
 function findings(kind, text, fsPath) {
   if (kind === "mcp") return mcp.check(text);
-  if (kind === "settings") return perms.check(text, fsPath ? scopeOf(fsPath) : "project").concat(hookEventFindings(text), statusLineFindings(text));
+  if (kind === "settings") return perms.check(text, fsPath ? scopeOf(fsPath) : "project").concat(hookEventFindings(text), statusLineFindings(text), configFindings(text));
   if (kind === "skill") return skill.check(text);
   if (kind === "memory") return claudemd.check(text, fsPath, function (p) { try { return fs.statSync(p).isFile(); } catch (e) { return false; } });
   return agent.check(text, {plugin: kind === "plugin-agent"});

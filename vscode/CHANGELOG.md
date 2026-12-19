@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.11.0
+
+New checks in settings files, from the Claude Code docs page Debug your configuration (read 19 Dec 2026):
+- `matcher-array` (error): a hook `matcher` that is an array instead of one string. Under PreToolUse, PermissionRequest or PreSkillShellCommand none of the file's other hooks load either.
+- `matcher-case` (warning): a matcher such as `"bash"`; matching is case sensitive, tool names are capitalized.
+- `settings-mcpservers` (warning): `mcpServers` in settings.json, which does not read that key.
+Verified inside VS Code 1.151 (all three on the right lines).
+
 ## 0.10.0
 
 - New warning `statusline-backslash`: a `statusLine` command in settings with a Windows path written with backslashes. Per the Claude Code status line docs, on Windows the command runs through Git Bash when it is installed, which reads backslashes as escape characters, so it fails without a visible error. Verified inside VS Code 1.151 (warning on the command line).
