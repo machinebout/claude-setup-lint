@@ -1,7 +1,7 @@
 {
   "name": "claude-setup-lint",
-  "version": "0.4.0",
-  "description": "Checks the Claude Code config files of a project (.mcp.json, settings.json permissions, subagent files and SKILL.md files) for the mistakes that fail quietly. Command line tool, MCP server and GitHub Action. No dependencies.",
+  "version": "0.5.0",
+  "description": "Checks the Claude Code config files of a project (.mcp.json, settings.json permissions and hooks, subagent files and SKILL.md files) for the mistakes that fail quietly. Command line tool, MCP server and GitHub Action. No dependencies.",
   "mcpName": "io.github.machinebout/claude-setup-lint",
   "bin": {
     "claude-setup-lint": "bin/cli.js",

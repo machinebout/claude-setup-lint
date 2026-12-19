@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "claude-setup-lint",
   "display_name": "Claude Setup Lint",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Checks a project's Claude Code config files (.mcp.json, permission rules, subagents, skills) for mistakes that fail quietly.",
   "author": {
     "name": "Machine Bout",

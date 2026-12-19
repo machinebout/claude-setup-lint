@@ -151,7 +151,28 @@ fs.writeFileSync(path.join(tmp, ".claude", "settings.json"), JSON.stringify({per
 j = JSON.parse(cli.run([tmp, "--json"]).text);
 var st = j.files.filter(function (f) { return f.kind === "settings"; });
 expect("cli settings", [st.length, st[0].file, codes(st[0].findings, ["summary"])], [1, ".claude/settings.json", ["perm-allow"]]);
+// hooks in settings.json (lib/hooks.js through perms.check)
+fs.writeFileSync(path.join(tmp, ".claude", "settings.json"), '{\n  "permissions": {"deny": ["Read(./.env)"]},\n  "hooks": {\n    "PreToolUse": [\n      {"type": "command", "command": "node guard.mjs"}\n    ]\n  }\n}\n');
+j = JSON.parse(cli.run([tmp, "--json"]).text);
+st = j.files.filter(function (f) { return f.kind === "settings"; });
+var hb = st[0].findings.filter(function (x) { return x.code === "hook-bare-handler"; });
+expect("cli hook bare handler", [codes(st[0].findings, ["summary"]), hb.length && hb[0].line], [["hook-bare-handler"], 5]);
+expect("cli hook exit code", cli.run([tmp]).code !== 0, true);
 fs.rmSync(tmp, {recursive: true, force: true});
+
+var perms = require("../lib/permissions.js");
+var HK = [
+  ['{"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "x"}]}]}}', ["no-permissions"]],
+  ['{"hooks": {"Stop": [{"hooks": [{"type": "http", "url": "https://example.com/h"}]}]}}', ["no-permissions"]],
+  ['{"hooks": {"PreToolUSE": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "x"}]}]}}', ["hook-event", "no-permissions"]],
+  ['{"hooks": {"PreToolUse": [{"matcher": ["Edit", "Write"], "hooks": [{"type": "command", "command": "x"}]}]}}', ["matcher-array", "no-permissions"]],
+  ['{"hooks": {"PostToolUse": [{"matcher": "edit|Write", "hooks": [{"type": "command", "command": "x"}]}]}}', ["matcher-case", "no-permissions"]],
+  ['{"hooks": {"Stop": [{"matcher": "*"}]}}', ["hook-no-handlers", "no-permissions"]],
+  ['{"mcpServers": {"db": {"command": "node"}}}', ["no-permissions", "settings-mcpservers"]],
+  ['{"permissions": {"deny": ["Read(./.env)"]}, "hooks": {"Stop": [{"type": "command", "command": "x"}]}}', ["hook-bare-handler"]]
+];
+HK.forEach(function (c, i) { expect("hook case " + i, codes(perms.check(c[0], "project"), ["summary"]), c[1]); });
+expect("hook event suggestion", perms.check('{"hooks": {"pretooluse": []}}', "project").filter(function (x) { return x.code === "hook-event"; })[0].text.indexOf('Did you mean "PreToolUse"') > 0, true);
 
 console.log(count + " checks, " + fails + " failed");
 console.log(fails ? "FAILED" : "ALL PASS");

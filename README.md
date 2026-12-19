@@ -23,7 +23,7 @@ $ claude-setup-lint --quiet
 You need Node.js 18 or later.
 
 ```
-npx https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.4.0.tar.gz
+npx https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.5.0.tar.gz
 ```
 
 Or download this repository and run `node bin/cli.js path/to/project`.
@@ -57,7 +57,7 @@ Exit code: `0` no errors, `1` errors found, `2` the folder does not exist.
 | File | What |
 | :- | :- |
 | `.mcp.json` | project MCP servers |
-| `.claude/settings.json`, `.claude/settings.local.json` | the `permissions` rules (allow, ask, deny) |
+| `.claude/settings.json`, `.claude/settings.local.json` | the `permissions` rules (allow, ask, deny) and the `hooks` block |
 | `.claude/agents/**/*.md` | project subagents |
 | `.claude/skills/**/SKILL.md` | project skills |
 | `agents/**/*.md`, `skills/**/SKILL.md` | the subagents and skills of a plugin, only when `.claude-plugin/plugin.json` exists |
@@ -96,6 +96,13 @@ Exit code: `0` no errors, `1` errors found, `2` the folder does not exist.
 - one leading slash mistaken for an absolute path, and Windows paths
 - `WebFetch` rules without the `domain:` prefix, or with a protocol or path
 
+**Hooks in settings.json** (since 0.5)
+
+- a hook event Claude Code does not know (`PreToolUSE`), with the closest real name
+- a hook handler put straight under its event instead of inside a matcher group's `hooks` list, and a matcher group with no `hooks` list: nothing runs
+- a `matcher` written as an array, or with a lower case tool name (`bash`)
+- `mcpServers` in settings.json, which never reads it
+
 **Skill files**
 
 - a name Claude Code refuses (`<` or `>`, hidden characters, doubled or leading spaces)
@@ -122,7 +129,7 @@ whole project after a change:
 Add it to a project:
 
 ```
-claude mcp add --transport stdio setup-lint -- npx -y --package=https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.4.0.tar.gz claude-setup-lint-mcp
+claude mcp add --transport stdio setup-lint -- npx -y --package=https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.5.0.tar.gz claude-setup-lint-mcp
 ```
 
 Or as an entry in `.mcp.json`:
@@ -132,7 +139,7 @@ Or as an entry in `.mcp.json`:
   "mcpServers": {
     "setup-lint": {
       "command": "npx",
-      "args": ["-y", "--package=https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.4.0.tar.gz", "claude-setup-lint-mcp"]
+      "args": ["-y", "--package=https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.5.0.tar.gz", "claude-setup-lint-mcp"]
     }
   }
 }
@@ -168,7 +175,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: machinebout/claude-setup-lint@v0.4.0
+      - uses: machinebout/claude-setup-lint@v0.5.0
 ```
 
 Inputs, all optional: `folder` (default `.`), `strict` (`true` fails on CHECK findings too), `quiet` (`false` also
@@ -177,7 +184,7 @@ the runner, and downloads nothing else.
 
 ## Limits, said plainly
 
-- Version 0.4 does not read the `hooks` block of settings.json yet. The hooks generator below builds one.
+- The hook checks cover the shape of the `hooks` block, event names and matchers. They do not run your hook scripts.
 - The MCP server was tested over stdio with 26 protocol checks (`node test/mcp-server-test.js`) and with the
   official MCP Inspector client (tool list and a tool call). It was not run inside a Claude Code session by us.
 - The GitHub Action is written for Linux runners and was not run on GitHub Actions by us.
