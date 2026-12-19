@@ -62,6 +62,7 @@ Free guides for the problems this extension catches, each checked against the of
 [CLAUDE.md not followed](https://machinebout.github.io/claude-md-not-working/),
 [CLAUDE.md @import not working](https://machinebout.github.io/claude-md-import-not-working/),
 [AGENTS.md not read](https://machinebout.github.io/claude-code-agents-md-not-read/),
+[CLAUDE.md best practices](https://machinebout.github.io/claude-md-best-practices/),
 [settings.json not applied](https://machinebout.github.io/claude-code-settings-not-applied/) and
 [plugin not loading](https://machinebout.github.io/claude-code-plugin-not-loading/).
 All of them, plus install, login, API error and MCP output limit guides, on one page:
