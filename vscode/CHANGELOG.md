@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.1
+
+- New error `mcp-in-dot-claude`: a `.mcp.json` inside `.claude/`, where Claude Code never loads it (Debug your configuration docs). Verified inside VS Code 1.151.
+- README links the common config mistakes guide; 27 free guides.
+
 ## 0.11.0
 
 New checks in settings files, from the Claude Code docs page Debug your configuration (read 19 Dec 2026):

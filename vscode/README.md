@@ -8,7 +8,7 @@ errors and warnings while you type, in these files:
 
 | File | Examples of what it catches |
 | --- | --- |
-| `.mcp.json` | `servers` instead of `mcpServers`, trailing commas and comments, a server without `command` or `url`, an unknown `type`, a secret typed straight into the file |
+| `.mcp.json` | a `.mcp.json` inside `.claude/` (never loaded), `servers` instead of `mcpServers`, trailing commas and comments, a server without `command` or `url`, an unknown `type`, a secret typed straight into the file |
 | `.claude/settings.json`, `.claude/settings.local.json` | permission rules Claude Code skips or never matches, such as `Write(src/**)` (use `Edit`), `:*` in the middle of a rule, Windows paths, wildcards in an allow rule's tool name; a misspelled hook event; a hook `matcher` written as an array or in lower case (`"bash"`); `mcpServers` put in settings.json, which never reads it; a `statusLine` command with a backslashed Windows path (fails without a visible error under Git Bash) |
 | `.claude/agents/**/*.md` (and `agents/` of a plugin) | missing or unclosed frontmatter, empty name or description, invalid names such as `team:reviewer` |
 | `skills/**/SKILL.md` | unclosed frontmatter, an empty or too long description, declared arguments that are never used |
@@ -64,6 +64,7 @@ Free guides for the problems this extension catches, each checked against the of
 [AGENTS.md not read](https://machinebout.github.io/claude-code-agents-md-not-read/),
 [CLAUDE.md best practices](https://machinebout.github.io/claude-md-best-practices/),
 [status line not working](https://machinebout.github.io/claude-code-statusline-not-working/),
+[16 common config mistakes](https://machinebout.github.io/claude-code-config-common-mistakes/),
 [settings.json not applied](https://machinebout.github.io/claude-code-settings-not-applied/) and
 [plugin not loading](https://machinebout.github.io/claude-code-plugin-not-loading/).
 All of them, plus install, login, API error and MCP output limit guides, on one page:

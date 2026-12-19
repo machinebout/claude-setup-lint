@@ -137,7 +137,11 @@ function configFindings(text) {
 }
 
 function findings(kind, text, fsPath) {
-  if (kind === "mcp") return mcp.check(text);
+  if (kind === "mcp") {
+    var inClaude = fsPath && /[\\/]\.claude[\\/]\.mcp\.json$/.test(fsPath) ? [{level: "bad", code: "mcp-in-dot-claude", line: 1,
+      text: "This .mcp.json is inside .claude/, where Claude Code never loads it. Project MCP config goes at the repository root as .mcp.json."}] : [];
+    return inClaude.concat(mcp.check(text));
+  }
   if (kind === "settings") return perms.check(text, fsPath ? scopeOf(fsPath) : "project").concat(hookEventFindings(text), statusLineFindings(text), configFindings(text));
   if (kind === "skill") return skill.check(text);
   if (kind === "memory") return claudemd.check(text, fsPath, function (p) { try { return fs.statSync(p).isFile(); } catch (e) { return false; } });
