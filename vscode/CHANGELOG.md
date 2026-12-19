@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.1
+
+README only: corrected. Claude Code does report an unknown hook event name as a Settings Warning when a session
+starts (and in `claude doctor`); the earlier text said it gave no message. Links to seven free troubleshooting guides.
+
 ## 0.8.0
 
 - New error `hook-event`: a hook listed under an event name Claude Code does not know (for example `PreToolUSE`
