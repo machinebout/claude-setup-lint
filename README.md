@@ -31,8 +31,8 @@ Or download this repository and run `node bin/cli.js path/to/project`.
 ## In your editor (VS Code, Cursor, VSCodium)
 
 The same checks as you type, as errors and warnings in the editor and the Problems panel. Source in
-[`vscode/`](vscode/). Install: download `claude-setup-lint-0.8.1.vsix` from the
-[editor release](https://github.com/machinebout/claude-setup-lint/releases/tag/vscode-v0.8.1), then in the
+[`vscode/`](vscode/). Install: download `claude-setup-lint-0.8.2.vsix` from the
+[editor release](https://github.com/machinebout/claude-setup-lint/releases/tag/vscode-v0.8.2), then in the
 editor open the Extensions view, click the `...` menu, choose "Install from VSIX..." and pick the file.
 Command palette: "Claude Setup Lint: Check this workspace". Quick fixes for the common silent failures.
 Verified by an automated test inside VS Code 1.151 (Windows): live checks, line placement and the

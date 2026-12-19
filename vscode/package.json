@@ -1,8 +1,8 @@
 {
   "name": "claude-setup-lint",
   "displayName": "Claude Code Setup Lint",
-  "description": "Finds the mistakes that make Claude Code config files fail quietly: .mcp.json, settings.json permission rules, subagent and SKILL.md files. Errors appear as you type. No network, no dependencies.",
-  "version": "0.8.1",
+  "description": "Finds the mistakes that make Claude Code config files fail quietly: .mcp.json, settings.json permission rules and hooks, subagent and SKILL.md files. Errors appear as you type. No network, no dependencies.",
+  "version": "0.8.2",
   "publisher": "machinebout",
   "license": "MIT",
   "icon": "icon.png",
@@ -20,7 +20,21 @@
     ".mcp.json",
     "subagents",
     "skills",
-    "lint"
+    "lint",
+    "linter",
+    "hooks",
+    "claude code hooks",
+    "settings.json",
+    "permissions",
+    "mcp server",
+    "model context protocol",
+    "subagent",
+    "SKILL.md",
+    "agent skills",
+    "claude plugin",
+    "json schema",
+    "ai agent",
+    "config validator"
   ],
   "activationEvents": [
     "workspaceContains:.mcp.json",

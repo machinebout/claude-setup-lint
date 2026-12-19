@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.2
+
+Store listing only: description now mentions hooks, more search keywords, README links the Claude Code
+troubleshooting hub (22 free guides). No change to the checks.
+
 ## 0.8.1
 
 README only: corrected. Claude Code does report an unknown hook event name as a Settings Warning when a session
