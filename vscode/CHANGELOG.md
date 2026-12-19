@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.0
+
+New hook checks from the hooks reference (common fields, command and http hook fields, exec form note): `if-wrong-event` (an `if` on an event other than PreToolUse, PostToolUse, PostToolUseFailure, PermissionRequest, PermissionDenied or PreSkillShellCommand: the hook does not run), `if-combined` (`&&` or `||` between rules), `once-ignored` (`once` is honored only in skill frontmatter), `exec-command-space` (with `args`, `command` must be the executable only), `handler-missing` (command hook without `command`, http hook without `url`). Same rules as the command line tool 0.5.2 (parity test). Verified in VS Code 1.151.1.
+
 ## 0.14.0
 
 New warnings `timeout-ms` (a hook `timeout` of 1000 or more: the field is in seconds, so 5000 is about 83 minutes) and `matcher-ignored` (a `matcher` on an event without matcher support, such as `Stop` or `UserPromptSubmit`, is silently ignored and the hook runs on every occurrence). Source: hooks reference, matcher table and common fields. Verified in VS Code 1.151.1.

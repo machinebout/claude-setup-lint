@@ -102,6 +102,7 @@ var STOPS_FILE = ["PreToolUse", "PermissionRequest", "PreSkillShellCommand"];
 // hooks.md matcher table: "no matcher support, always fires on every occurrence"; a matcher there "is silently ignored".
 var NO_MATCHER = ["CwdChanged", "UserPromptSubmit", "PostToolBatch", "Stop", "TeammateIdle", "TaskCreated", "TaskCompleted",
   "WorktreeCreate", "WorktreeRemove", "MessageDisplay"];
+var IF_EVENTS = ["PreToolUse", "PostToolUse", "PostToolUseFailure", "PermissionRequest", "PermissionDenied", "PreSkillShellCommand"];
 function nthLine(text, re, n) {
   var lines = text.split("\n"), seen = 0;
   for (var i = 0; i < lines.length; i++) if (re.test(lines[i])) { if (seen === n) return i + 1; seen++; }
@@ -138,7 +139,33 @@ function configFindings(text) {
       }
       // hooks.md common fields: "timeout": "Seconds before canceling".
       entry.hooks.forEach(function (h) {
-        if (!h || typeof h !== "object" || typeof h.timeout !== "number" || h.timeout < 1000) return;
+        if (!h || typeof h !== "object" || Array.isArray(h)) return;
+        var hl = nthLine(text, new RegExp("\"" + escRe(ev) + "\"\\s*:"), 0) || undefined;
+        var lov = function (k, v) { return nthLine(text, new RegExp("\"" + k + "\"\\s*:\\s*" + escRe(JSON.stringify(v))), 0) || undefined; };
+        // hooks.md command hook fields: command is required; http hook fields: url is required.
+        if (h.type === "command" && typeof h.command !== "string") out.push({level: "bad", code: "handler-missing", line: hl, text: "A " + ev + " command hook has no \"command\" string, which is required."});
+        if (h.type === "http" && typeof h.url !== "string") out.push({level: "bad", code: "handler-missing", line: hl, text: "A " + ev + " http hook has no \"url\" string, which is required."});
+        // hooks.md exec form note: with args, a bare command name with whitespace makes the spawn fail.
+        if (h.type === "command" && Array.isArray(h.args) && typeof h.command === "string" && /\s/.test(h.command.trim()) && !/[\/\\]/.test(h.command)) {
+          out.push({level: "bad", code: "exec-command-space", line: lov("command", h.command),
+            text: "With \"args\" set, \"command\" is the executable only, so " + JSON.stringify(h.command) + " cannot be spawned (there is no executable by that name). Move the extra words into \"args\"."});
+        }
+        // hooks.md common fields: "if" is only evaluated on six events; on others a hook with "if" set doesn't run.
+        if (typeof h["if"] === "string") {
+          if (IF_EVENTS.indexOf(ev) < 0) {
+            out.push({level: "bad", code: "if-wrong-event", line: lov("if", h["if"]),
+              text: "\"if\" is only evaluated on " + IF_EVENTS.join(", ") + ". On " + ev + " a hook with \"if\" set does not run. Remove \"if\" and filter inside the script."});
+          } else if (/&&|\|\|/.test(h["if"].replace(/\([^)]*\)/g, ""))) {
+            out.push({level: "warn", code: "if-combined", line: lov("if", h["if"]),
+              text: "\"if\" holds exactly one permission rule; there is no && or || syntax. Define a separate hook handler for each condition."});
+          }
+        }
+        // hooks.md common fields: once is only honored in skill frontmatter, ignored in settings files.
+        if (h.once !== undefined) {
+          out.push({level: "warn", code: "once-ignored", line: nthLine(text, /"once"\s*:/, 0) || undefined,
+            text: "\"once\" is only honored for hooks in skill frontmatter. In a settings file it is ignored, so this " + ev + " hook runs every time."});
+        }
+        if (typeof h.timeout !== "number" || h.timeout < 1000) return;
         out.push({level: "warn", code: "timeout-ms", line: nthLine(text, new RegExp("\"timeout\"\\s*:\\s*" + escRe(String(h.timeout)) + "(?![0-9])"), 0) || undefined,
           text: "\"timeout\": " + h.timeout + " is in seconds, so this " + ev + " hook may run for " + Math.round(h.timeout / 60) +
             " minutes before it is canceled. For " + h.timeout / 1000 + " seconds write " + h.timeout / 1000 + "."});
