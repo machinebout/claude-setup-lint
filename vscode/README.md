@@ -56,8 +56,9 @@ Free guides for the problems this extension catches, each checked against the of
 [hook not running](https://machinebout.github.io/claude-code-hook-not-running/),
 [MCP server not connecting](https://machinebout.github.io/claude-code-mcp-server-not-connecting/),
 [permission rule not working](https://machinebout.github.io/claude-code-permission-rule-not-working/),
-[subagent not showing up](https://machinebout.github.io/claude-code-subagent-not-showing-up/) and
-[skill not loading](https://machinebout.github.io/claude-code-skill-not-loading/).
+[subagent not showing up](https://machinebout.github.io/claude-code-subagent-not-showing-up/),
+[skill not loading](https://machinebout.github.io/claude-code-skill-not-loading/) and
+[CLAUDE.md not followed](https://machinebout.github.io/claude-md-not-working/).
 
 ## Privacy
 
