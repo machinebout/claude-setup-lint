@@ -53,6 +53,10 @@ The `.mcp.json` error with its hover help:
 
 ## Troubleshooting guides
 
+Checking a teammate's file without the editor? Paste it into the free
+[settings.json validator](https://machinebout.github.io/claude-code-settings-json-validator/): the same permission
+and hook rules, run in your browser.
+
 Free guides for the problems this extension catches, each checked against the official Claude Code docs:
 [hook not running](https://machinebout.github.io/claude-code-hook-not-running/),
 [MCP server not connecting](https://machinebout.github.io/claude-code-mcp-server-not-connecting/),

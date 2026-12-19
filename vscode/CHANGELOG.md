@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.1
+
+README links the free settings.json validator page (same permission and hook rules, in the browser). No change to the checks.
+
 ## 0.15.0
 
 New hook checks from the hooks reference (common fields, command and http hook fields, exec form note): `if-wrong-event` (an `if` on an event other than PreToolUse, PostToolUse, PostToolUseFailure, PermissionRequest, PermissionDenied or PreSkillShellCommand: the hook does not run), `if-combined` (`&&` or `||` between rules), `once-ignored` (`once` is honored only in skill frontmatter), `exec-command-space` (with `args`, `command` must be the executable only), `handler-missing` (command hook without `command`, http hook without `url`). Same rules as the command line tool 0.5.2 (parity test). Verified in VS Code 1.151.1.
