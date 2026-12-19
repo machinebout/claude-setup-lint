@@ -12,6 +12,7 @@ errors and warnings while you type, in these files:
 | `.claude/settings.json`, `.claude/settings.local.json` | permission rules Claude Code skips or never matches, such as `Write(src/**)` (use `Edit`), `:*` in the middle of a rule, Windows paths, wildcards in an allow rule's tool name |
 | `.claude/agents/**/*.md` (and `agents/` of a plugin) | missing or unclosed frontmatter, empty name or description, invalid names such as `team:reviewer` |
 | `skills/**/SKILL.md` | unclosed frontmatter, an empty or too long description, declared arguments that are never used |
+| `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md` | `@path` imports of a file that does not exist (relative paths start from the file's own folder), imports written with backslashes or in quotes (Claude Code does not load those), a CLAUDE.md over the 200 lines the docs advise (shown as information). Paths inside backticks and code blocks are skipped, as Claude Code skips them. New in 0.9.0, editor only for now. |
 
 The rules are the same as in the free command line tool, MCP server and GitHub Action
 [claude-setup-lint](https://github.com/machinebout/claude-setup-lint).

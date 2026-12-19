@@ -1,8 +1,8 @@
 {
   "name": "claude-setup-lint",
   "displayName": "Claude Code Setup Lint",
-  "description": "Finds the mistakes that make Claude Code config files fail quietly: .mcp.json, settings.json permission rules and hooks, subagent and SKILL.md files. Errors appear as you type. No network, no dependencies.",
-  "version": "0.8.3",
+  "description": "Finds the mistakes that make Claude Code config files fail quietly: .mcp.json, settings.json permission rules and hooks, CLAUDE.md imports, subagent and SKILL.md files. Errors appear as you type. No network, no dependencies.",
+  "version": "0.9.0",
   "publisher": "machinebout",
   "license": "MIT",
   "icon": "icon.png",
@@ -34,12 +34,16 @@
     "claude plugin",
     "json schema",
     "ai agent",
-    "config validator"
+    "config validator",
+    "CLAUDE.md",
+    "AGENTS.md"
   ],
   "activationEvents": [
     "workspaceContains:.mcp.json",
     "workspaceContains:.claude/**",
     "workspaceContains:.claude-plugin/plugin.json",
+    "workspaceContains:**/CLAUDE.md",
+    "workspaceContains:**/AGENTS.md",
     "onLanguage:json"
   ],
   "main": "./extension.js",
@@ -63,7 +67,7 @@
           {
             "id": "open",
             "title": "Open a Claude Code config file",
-            "description": "Mistakes in .mcp.json, settings, subagent and SKILL.md files are underlined as you type.",
+            "description": "Mistakes in .mcp.json, settings, CLAUDE.md, subagent and SKILL.md files are underlined as you type.",
             "media": { "markdown": "walkthrough/1-open.md" }
           },
           {

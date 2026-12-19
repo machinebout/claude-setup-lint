@@ -8,6 +8,7 @@ var mcp = require("./lib/mcp.js");
 var agent = require("./lib/agent.js");
 var skill = require("./lib/skill.js");
 var perms = require("./lib/permissions.js");
+var claudemd = require("./lib/claudemd.js");
 
 var AUDIT_URL = "https://machinebout.github.io/claude-code-setup-audit/";
 var RULES_URL = "https://github.com/machinebout/claude-setup-lint#what-it-catches";
@@ -17,6 +18,7 @@ function kindOf(fsPath, folderPath) {
   var p = fsPath.split(path.sep).join("/");
   var base = path.basename(p);
   if (base === ".mcp.json") return "mcp";
+  if (/^(CLAUDE\.md|CLAUDE\.local\.md|AGENTS\.md)$/.test(base)) return "memory";
   if (/\/\.claude\/settings(\.local)?\.json$/.test(p)) return "settings";
   if (base === "SKILL.md" && /\/(\.claude\/)?skills\//.test(p)) return "skill";
   if (/\.md$/i.test(base) && /\/\.claude\/agents\//.test(p)) return "agent";
@@ -82,6 +84,7 @@ function findings(kind, text, fsPath) {
   if (kind === "mcp") return mcp.check(text);
   if (kind === "settings") return perms.check(text, fsPath ? scopeOf(fsPath) : "project").concat(hookEventFindings(text));
   if (kind === "skill") return skill.check(text);
+  if (kind === "memory") return claudemd.check(text, fsPath, function (p) { try { return fs.statSync(p).isFile(); } catch (e) { return false; } });
   return agent.check(text, {plugin: kind === "plugin-agent"});
 }
 
@@ -110,10 +113,10 @@ function lineOf(doc, text, code) {
 function toDiagnostics(found, doc) {
   var out = [];
   found.forEach(function (x) {
-    if (x.level !== "bad" && x.level !== "warn") return;
+    if (x.level !== "bad" && x.level !== "warn" && x.level !== "info") return;
     var line = Math.max(0, Math.min((x.line || lineOf(doc, x.text, x.code) || 1) - 1, doc.lineCount - 1));
     var range = doc.lineAt(line).range;
-    var sev = x.level === "bad" ? vscode.DiagnosticSeverity.Error : vscode.DiagnosticSeverity.Warning;
+    var sev = x.level === "bad" ? vscode.DiagnosticSeverity.Error : x.level === "warn" ? vscode.DiagnosticSeverity.Warning : vscode.DiagnosticSeverity.Information;
     var d = new vscode.Diagnostic(range, plain(x.text), sev);
     d.source = "claude-setup-lint";
     d.code = {value: x.code, target: vscode.Uri.parse(RULES_URL)};
@@ -183,7 +186,7 @@ function lintDocument(collection, doc) {
 }
 
 var GLOBS = ["**/.mcp.json", "**/.claude/settings.json", "**/.claude/settings.local.json",
-  "**/.claude/agents/**/*.md", "**/skills/**/SKILL.md", "**/agents/**/*.md"];
+  "**/.claude/agents/**/*.md", "**/skills/**/SKILL.md", "**/agents/**/*.md", "**/CLAUDE.md", "**/CLAUDE.local.md", "**/AGENTS.md"];
 
 function checkWorkspace(collection) {
   var exclude = "**/node_modules/**";
@@ -215,7 +218,7 @@ function activate(context) {
       return checkWorkspace(collection).then(function (r) {
         var msg = "Claude Setup Lint: " + r.files + (r.files === 1 ? " file" : " files") + " checked, " +
           r.problems + (r.problems === 1 ? " problem." : " problems.");
-        if (!r.files) msg = "Claude Setup Lint: no .mcp.json, settings, subagent or skill files in this workspace.";
+        if (!r.files) msg = "Claude Setup Lint: no .mcp.json, settings, CLAUDE.md, subagent or skill files in this workspace.";
         var more = "Get it fixed for you";
         return vscode.window.showInformationMessage(msg, more).then(function (pick) {
           if (pick === more) vscode.env.openExternal(vscode.Uri.parse(AUDIT_URL));

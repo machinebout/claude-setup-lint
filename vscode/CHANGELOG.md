@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.0
+
+- New: checks for `CLAUDE.md`, `CLAUDE.local.md` and `AGENTS.md` (from the Claude Code memory docs, read
+  19 Dec 2026): `@path` imports of a missing file (`import-missing`), imports with backslashes (`import-backslash`)
+  or in quotes (`import-quoted`), and an information note for a CLAUDE.md over 200 lines (`claudemd-size`). Code
+  spans and fenced blocks are skipped. Only tokens that clearly name a file are checked, so `@scope/package`
+  names and `@mentions` are left alone.
+- Verified inside VS Code 1.151: a CLAUDE.md with one existing and one missing import shows exactly one warning,
+  on the line of the missing import.
+
 ## 0.8.3
 
 New "Get started" walkthrough (Welcome page): open a config file, check the workspace, the free guides, the
