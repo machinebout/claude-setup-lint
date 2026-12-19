@@ -171,6 +171,10 @@ var HK = [
   ['{"mcpServers": {"db": {"command": "node"}}}', ["no-permissions", "settings-mcpservers"]],
   ['{"permissions": {"deny": ["Read(./.env)"]}, "hooks": {"Stop": [{"type": "command", "command": "x"}]}}', ["hook-bare-handler"]]
 ];
+HK.push(['{"hooks": {"Stop": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "x"}]}]}}', ["matcher-ignored", "no-permissions"]]);
+HK.push(['{"hooks": {"Stop": [{"matcher": "*", "hooks": [{"type": "command", "command": "x"}]}]}}', ["no-permissions"]]);
+HK.push(['{"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "x", "timeout": 5000}]}]}}', ["no-permissions", "timeout-ms"]]);
+HK.push(['{"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "x", "timeout": 30}]}]}}', ["no-permissions"]]);
 HK.forEach(function (c, i) { expect("hook case " + i, codes(perms.check(c[0], "project"), ["summary"]), c[1]); });
 expect("hook event suggestion", perms.check('{"hooks": {"pretooluse": []}}', "project").filter(function (x) { return x.code === "hook-event"; })[0].text.indexOf('Did you mean "PreToolUse"') > 0, true);
 
