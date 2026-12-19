@@ -2,7 +2,7 @@
   "name": "claude-setup-lint",
   "displayName": "Claude Code Setup Lint",
   "description": "Finds the mistakes that make Claude Code config files fail quietly: .mcp.json, settings.json permission rules and hooks, subagent and SKILL.md files. Errors appear as you type. No network, no dependencies.",
-  "version": "0.8.2",
+  "version": "0.8.3",
   "publisher": "machinebout",
   "license": "MIT",
   "icon": "icon.png",
@@ -52,6 +52,41 @@
       {
         "fileMatch": ["**/.claude/settings.json", "**/.claude/settings.local.json"],
         "url": "./schemas/settings.schema.json"
+      }
+    ],
+    "walkthroughs": [
+      {
+        "id": "getStarted",
+        "title": "Claude Code Setup Lint: get started",
+        "description": "Catch the config mistakes that make Claude Code fail quietly.",
+        "steps": [
+          {
+            "id": "open",
+            "title": "Open a Claude Code config file",
+            "description": "Mistakes in .mcp.json, settings, subagent and SKILL.md files are underlined as you type.",
+            "media": { "markdown": "walkthrough/1-open.md" }
+          },
+          {
+            "id": "check",
+            "title": "Check the whole workspace",
+            "description": "Scan every Claude Code config file in this folder.\n[Check this workspace](command:claudeSetupLint.checkWorkspace)",
+            "media": { "markdown": "walkthrough/2-check.md" },
+            "completionEvents": ["onCommand:claudeSetupLint.checkWorkspace"]
+          },
+          {
+            "id": "guides",
+            "title": "Read the free troubleshooting guides",
+            "description": "22 guides, each checked against the official docs.\n[Open the guides](https://machinebout.github.io/claude-code-troubleshooting/)",
+            "media": { "markdown": "walkthrough/3-guides.md" }
+          },
+          {
+            "id": "audit",
+            "title": "Get the setup fixed for you",
+            "description": "A pull request with the fixed setup within 3 days, US$49 per repository, full refund if late.\n[See a sample and order](command:claudeSetupLint.setupAudit)",
+            "media": { "markdown": "walkthrough/4-audit.md" },
+            "completionEvents": ["onCommand:claudeSetupLint.setupAudit"]
+          }
+        ]
       }
     ],
     "commands": [

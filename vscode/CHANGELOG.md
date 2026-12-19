@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.3
+
+New "Get started" walkthrough (Welcome page): open a config file, check the workspace, the free guides, the
+setup audit. Verified inside VS Code 1.151: the walkthrough is registered and opens. No change to the checks.
+
 ## 0.8.2
 
 Store listing only: description now mentions hooks, more search keywords, README links the Claude Code
