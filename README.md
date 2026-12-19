@@ -23,7 +23,7 @@ $ claude-setup-lint --quiet
 You need Node.js 18 or later.
 
 ```
-npx https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.5.1.tar.gz
+npx https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.5.2.tar.gz
 ```
 
 Or download this repository and run `node bin/cli.js path/to/project`.
@@ -102,6 +102,8 @@ Exit code: `0` no errors, `1` errors found, `2` the folder does not exist.
 - a hook handler put straight under its event instead of inside a matcher group's `hooks` list, and a matcher group with no `hooks` list: nothing runs
 - a `matcher` written as an array, or with a lower case tool name (`bash`)
 - a hook `timeout` written in milliseconds (the field is in seconds), and a `matcher` on an event that has no matcher support (silently ignored)
+- an `if` on an event that does not evaluate it (the hook never runs), or rules joined with `&&` / `||` in `if`; `once` in a settings file (ignored there)
+- a handler with no or an unknown `type`, a command hook without `command`, an http hook without `url`, and a `command` that is more than the executable name while `args` is set
 - `mcpServers` in settings.json, which never reads it
 
 **Skill files**
@@ -130,7 +132,7 @@ whole project after a change:
 Add it to a project:
 
 ```
-claude mcp add --transport stdio setup-lint -- npx -y --package=https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.5.1.tar.gz claude-setup-lint-mcp
+claude mcp add --transport stdio setup-lint -- npx -y --package=https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.5.2.tar.gz claude-setup-lint-mcp
 ```
 
 Or as an entry in `.mcp.json`:
@@ -140,7 +142,7 @@ Or as an entry in `.mcp.json`:
   "mcpServers": {
     "setup-lint": {
       "command": "npx",
-      "args": ["-y", "--package=https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.5.1.tar.gz", "claude-setup-lint-mcp"]
+      "args": ["-y", "--package=https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.5.2.tar.gz", "claude-setup-lint-mcp"]
     }
   }
 }
@@ -176,7 +178,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: machinebout/claude-setup-lint@v0.5.1
+      - uses: machinebout/claude-setup-lint@v0.5.2
 ```
 
 Inputs, all optional: `folder` (default `.`), `strict` (`true` fails on CHECK findings too), `quiet` (`false` also

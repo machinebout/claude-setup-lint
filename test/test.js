@@ -175,6 +175,20 @@ HK.push(['{"hooks": {"Stop": [{"matcher": "Bash", "hooks": [{"type": "command", 
 HK.push(['{"hooks": {"Stop": [{"matcher": "*", "hooks": [{"type": "command", "command": "x"}]}]}}', ["no-permissions"]]);
 HK.push(['{"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "x", "timeout": 5000}]}]}}', ["no-permissions", "timeout-ms"]]);
 HK.push(['{"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "x", "timeout": 30}]}]}}', ["no-permissions"]]);
+function H(ev, h) { return JSON.stringify({hooks: {[ev]: [{hooks: [h]}]}}); }
+HK.push([H("Stop", {type: "command", command: "x", "if": "Bash(git *)"}), ["if-wrong-event", "no-permissions"]]);
+HK.push([H("PreToolUse", {type: "command", command: "x", "if": "Bash(git *)"}), ["no-permissions"]]);
+HK.push([H("PreToolUse", {type: "command", command: "x", "if": "Bash(npm test && git push)"}), ["no-permissions"]]);
+HK.push([H("PreToolUse", {type: "command", command: "x", "if": "Bash(git *) && Edit(*.ts)"}), ["if-combined", "no-permissions"]]);
+HK.push([H("PreToolUse", {type: "command", command: "x", once: true}), ["no-permissions", "once-ignored"]]);
+HK.push([H("PreToolUse", {type: "command", command: "node script.js", args: ["--fix"]}), ["exec-command-space", "no-permissions"]]);
+HK.push([H("PreToolUse", {type: "command", command: "C:/Program Files/nodejs/node.exe", args: ["a.js"]}), ["no-permissions"]]);
+HK.push([H("PreToolUse", {type: "command", command: "node", args: ["a.js"]}), ["no-permissions"]]);
+HK.push([H("Stop", {type: "command"}), ["handler-missing", "no-permissions"]]);
+HK.push([H("Stop", {type: "http"}), ["handler-missing", "no-permissions"]]);
+HK.push([H("Stop", {command: "x", hooks: 1}), ["handler-type", "no-permissions"]]);
+HK.push([H("Stop", {type: "shell", command: "x"}), ["handler-type", "no-permissions"]]);
+HK.push([H("Stop", {type: "mcp_tool", server: "s", tool: "t"}), ["no-permissions"]]);
 HK.forEach(function (c, i) { expect("hook case " + i, codes(perms.check(c[0], "project"), ["summary"]), c[1]); });
 expect("hook event suggestion", perms.check('{"hooks": {"pretooluse": []}}', "project").filter(function (x) { return x.code === "hook-event"; })[0].text.indexOf('Did you mean "PreToolUse"') > 0, true);
 

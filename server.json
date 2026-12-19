@@ -7,12 +7,12 @@
     "url": "https://github.com/machinebout/claude-setup-lint",
     "source": "github"
   },
-  "version": "0.5.1",
+  "version": "0.5.2",
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/machinebout/claude-setup-lint/releases/download/v0.5.1/claude-setup-lint.mcpb",
-      "fileSha256": "b0c52e206b2d36123233b548d513c671d1f671fcb64cec9c94d841ed2ae6b73a",
+      "identifier": "https://github.com/machinebout/claude-setup-lint/releases/download/v0.5.2/claude-setup-lint.mcpb",
+      "fileSha256": "a4c5545fc98df742350c87eae5d1347a036c4d36bb3ed305440e881096249e01",
       "transport": {
         "type": "stdio"
       }
