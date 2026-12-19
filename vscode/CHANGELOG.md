@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.2
+
+New warning `claude-json-settings`: `permissions`, `hooks` or `env` at the top of `~/.claude.json`, which holds app state; Claude Code reads them from `~/.claude/settings.json` (Debug your configuration docs). Unit tested outside the editor only (the test would have to write a real `~/.claude.json`).
+
 ## 0.11.1
 
 - New error `mcp-in-dot-claude`: a `.mcp.json` inside `.claude/`, where Claude Code never loads it (Debug your configuration docs). Verified inside VS Code 1.151.

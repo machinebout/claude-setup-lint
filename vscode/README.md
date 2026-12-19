@@ -77,7 +77,7 @@ Everything runs locally inside the editor. The extension sends nothing anywhere 
 ## Limits
 
 - "Check this workspace" scans the open workspace. Your user level `~/.claude/settings.json` is checked (with the
-  rules for user settings) when you open it in the editor. `~/.claude.json` is not checked.
+  rules for user settings) when you open it in the editor. In `~/.claude.json` (app state) it only flags `permissions`, `hooks` or `env` put there by mistake; Claude Code reads those from `~/.claude/settings.json`. That check is tested outside the editor only.
 - Verified by an automated test inside VS Code 1.151 (Windows): the live checks on `.mcp.json`, settings and
   subagent files, each problem on the right line, the `"servers"` to `"mcpServers"` quick fix (0 errors after
   it), the hook event rename (`PreToolUSE` to `PreToolUse`, no hook warning after it), and in settings files the hover help, the completion of hook event names and the warning for `PreToolUSE`.

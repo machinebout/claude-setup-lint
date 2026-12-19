@@ -18,6 +18,7 @@ function kindOf(fsPath, folderPath) {
   var p = fsPath.split(path.sep).join("/");
   var base = path.basename(p);
   if (base === ".mcp.json") return "mcp";
+  if (base === ".claude.json" && path.resolve(fsPath).toLowerCase() === path.join(require("os").homedir(), ".claude.json").toLowerCase()) return "claudejson";
   if (/^(CLAUDE\.md|CLAUDE\.local\.md|AGENTS\.md)$/.test(base)) return "memory";
   if (/\/\.claude\/settings(\.local)?\.json$/.test(p)) return "settings";
   if (base === "SKILL.md" && /\/(\.claude\/)?skills\//.test(p)) return "skill";
@@ -136,7 +137,20 @@ function configFindings(text) {
   return out;
 }
 
+// debug-your-config.md: "~/.claude.json holds app state and UI toggles. permissions, hooks, and env belong in
+// ~/.claude/settings.json. These are two different files."
+function claudeJsonFindings(text) {
+  var obj;
+  try { obj = JSON.parse(text); } catch (e) { return []; }
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) return [];
+  return ["permissions", "hooks", "env"].filter(function (k) { return obj[k] !== undefined; }).map(function (k) {
+    return {level: "warn", code: "claude-json-settings", line: nthLine(text, new RegExp("^\\s{0,4}\"" + k + "\"\\s*:"), 0) || undefined,
+      text: "\"" + k + "\" in ~/.claude.json is ignored: that file holds app state and UI toggles. Put \"" + k + "\" in ~/.claude/settings.json (a different file)."};
+  });
+}
+
 function findings(kind, text, fsPath) {
+  if (kind === "claudejson") return claudeJsonFindings(text);
   if (kind === "mcp") {
     var inClaude = fsPath && /[\\/]\.claude[\\/]\.mcp\.json$/.test(fsPath) ? [{level: "bad", code: "mcp-in-dot-claude", line: 1,
       text: "This .mcp.json is inside .claude/, where Claude Code never loads it. Project MCP config goes at the repository root as .mcp.json."}] : [];
