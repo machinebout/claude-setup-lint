@@ -1,5 +1,5 @@
 name: "Claude Setup Lint"
-description: "Checks a project's Claude Code config (.mcp.json, permission rules, subagents, skills) for mistakes that fail quietly."
+description: "Checks Claude Code config (.mcp.json, settings.json permissions and hooks, subagents, skills) for mistakes that fail quietly."
 author: "Machine Bout"
 branding:
   icon: "check-circle"
