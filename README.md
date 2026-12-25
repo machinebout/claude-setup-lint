@@ -193,7 +193,7 @@ and the run gets a job summary with a table of the findings.
 - The hook checks cover the shape of the `hooks` block, event names and matchers. They do not run your hook scripts.
 - The MCP server was tested over stdio with 26 protocol checks (`node test/mcp-server-test.js`) and with the
   official MCP Inspector client (tool list and a tool call). It was not run inside a Claude Code session by us.
-- The GitHub Action is written for Linux runners and was not run on GitHub Actions by us.
+- The GitHub Action is written for Linux runners. It runs on GitHub Actions in this repo on every push (`.github/workflows/action-selftest.yml`): a clean folder must pass, a broken one must fail, and its findings must show as annotations.
 - The frontmatter reader is small on purpose. It reads `key: value` lines, quoted strings, block scalars and simple
   lists. What it cannot read it lists as "not read" and leaves unchecked; it does not guess.
 - The rules come from the Claude Code documentation at code.claude.com/docs, read on 18 December 2026. If Claude
