@@ -1,7 +1,5 @@
 # claude-setup-lint
 
-[![GitHub Marketplace](https://img.shields.io/badge/GitHub%20Marketplace-Claude%20Setup%20Lint-green?logo=github)](https://github.com/marketplace/actions/claude-setup-lint)
-
 A small command line tool that checks the Claude Code config files of a project for the mistakes that fail
 quietly: a server that never loads, a subagent file Claude Code skips, a secret committed to git.
 
@@ -25,7 +23,7 @@ $ claude-setup-lint --quiet
 You need Node.js 18 or later.
 
 ```
-npx https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.5.2.tar.gz
+npx https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.5.3.tar.gz
 ```
 
 Or download this repository and run `node bin/cli.js path/to/project`.
@@ -134,7 +132,7 @@ whole project after a change:
 Add it to a project:
 
 ```
-claude mcp add --transport stdio setup-lint -- npx -y --package=https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.5.2.tar.gz claude-setup-lint-mcp
+claude mcp add --transport stdio setup-lint -- npx -y --package=https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.5.3.tar.gz claude-setup-lint-mcp
 ```
 
 Or as an entry in `.mcp.json`:
@@ -144,7 +142,7 @@ Or as an entry in `.mcp.json`:
   "mcpServers": {
     "setup-lint": {
       "command": "npx",
-      "args": ["-y", "--package=https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.5.2.tar.gz", "claude-setup-lint-mcp"]
+      "args": ["-y", "--package=https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.5.3.tar.gz", "claude-setup-lint-mcp"]
     }
   }
 }
@@ -180,12 +178,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: machinebout/claude-setup-lint@v0.5.2
+      - uses: machinebout/claude-setup-lint@v0.5.3
 ```
 
 Inputs, all optional: `folder` (default `.`), `strict` (`true` fails on CHECK findings too), `quiet` (`false` also
 prints files with no finding). The action runs the copy of the tool at that tag with the Node.js that is already on
 the runner, and downloads nothing else.
+
+Since v0.5.3 every ERROR and CHECK also shows as an inline annotation on the file and line in the pull request diff,
+and the run gets a job summary with a table of the findings.
 
 ## Limits, said plainly
 

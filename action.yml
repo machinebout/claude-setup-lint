@@ -26,9 +26,4 @@ runs:
         CSL_FOLDER: ${{ inputs.folder }}
         CSL_STRICT: ${{ inputs.strict }}
         CSL_QUIET: ${{ inputs.quiet }}
-      run: |
-        strict=""
-        quiet=""
-        if [ "$CSL_STRICT" = "true" ]; then strict="--strict"; fi
-        if [ "$CSL_QUIET" = "true" ]; then quiet="--quiet"; fi
-        node "$GITHUB_ACTION_PATH/bin/cli.js" "$CSL_FOLDER" $strict $quiet
+      run: node "$GITHUB_ACTION_PATH/bin/gha.js"
