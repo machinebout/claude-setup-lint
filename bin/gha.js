@@ -26,7 +26,8 @@ function main(env) {
     var rel = path.relative(ws, path.join(root, r.file)).split(path.sep).join("/");
     r.findings.forEach(function (x) {
       if (x.level !== "bad" && x.level !== "warn") return;
-      var props = "file=" + escProp(rel) + (x.line ? ",line=" + x.line : "") + ",title=" + escProp("claude-setup-lint " + x.code);
+      // Whole-file findings have no line; pin them to line 1 so GitHub does not show "L0".
+      var props = "file=" + escProp(rel) + ",line=" + (x.line || 1) + ",title=" + escProp("claude-setup-lint " + x.code);
       console.log("::" + (x.level === "bad" ? "error" : "warning") + " " + props + "::" + esc(x.text));
       rows.push("| " + (x.level === "bad" ? "Error" : "Check") + " | `" + cell(rel) + "`" + (x.line ? " line " + x.line : "") + " | " + cell(x.text) + " | `" + cell(x.code) + "` |");
     });
@@ -35,7 +36,7 @@ function main(env) {
   if (env.GITHUB_STEP_SUMMARY) {
     var n = data.files.length;
     var md = ["## Claude Setup Lint", ""];
-    if (!n) md.push("No Claude Code config files found in `" + cell(folder) + "` (.mcp.json, .claude/settings*.json, subagents, skills).");
+    if (!n) md.push("No Claude Code config files found in `" + cell(folder) + "` (.mcp.json, .claude/settings*.json, subagents, skills, CLAUDE.md, AGENTS.md).");
     else md.push(n + (n === 1 ? " file" : " files") + " checked: **" + data.errors + (data.errors === 1 ? " error" : " errors") + "**, " + data.checks + (data.checks === 1 ? " check" : " checks") + ".");
     if (rows.length) { md.push("", "| Level | Where | Finding | Rule |", "| --- | --- | --- | --- |"); md.push.apply(md, rows); }
     md.push("", "Why each rule exists, with the official docs line it comes from: https://machinebout.github.io/claude-code-troubleshooting/");
