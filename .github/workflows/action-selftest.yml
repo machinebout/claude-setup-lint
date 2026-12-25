@@ -1,0 +1,21 @@
+name: Action self-test
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: A clean folder passes
+        uses: ./
+        with:
+          folder: test/action-fixtures/clean
+      - name: A broken folder fails
+        id: broken
+        continue-on-error: true
+        uses: ./
+        with:
+          folder: test/action-fixtures/broken
+      - name: The broken folder must have failed
+        run: test "${{ steps.broken.outcome }}" = "failure"
