@@ -1,5 +1,5 @@
 name: "Claude Setup Lint"
-description: "Checks Claude Code config (CLAUDE.md, AGENTS.md, .mcp.json, settings.json hooks and permissions, subagents, skills) for silent mistakes."
+description: "Lints Claude Code config: CLAUDE.md, AGENTS.md, .mcp.json, settings.json hooks and permissions, subagents and skills."
 author: "Machine Bout"
 branding:
   icon: "check-circle"
