@@ -23,7 +23,7 @@ $ claude-setup-lint --quiet
 You need Node.js 18 or later.
 
 ```
-npx https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.5.3.tar.gz
+npx https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.5.4.tar.gz
 ```
 
 Or download this repository and run `node bin/cli.js path/to/project`.
@@ -60,9 +60,17 @@ Exit code: `0` no errors, `1` errors found, `2` the folder does not exist.
 | `.claude/settings.json`, `.claude/settings.local.json` | the `permissions` rules (allow, ask, deny) and the `hooks` block |
 | `.claude/agents/**/*.md` | project subagents |
 | `.claude/skills/**/SKILL.md` | project skills |
+| `CLAUDE.md`, `CLAUDE.local.md`, `AGENTS.md`, `.claude/CLAUDE.md` | `@` imports and length (since v0.5.4) |
 | `agents/**/*.md`, `skills/**/SKILL.md` | the subagents and skills of a plugin, only when `.claude-plugin/plugin.json` exists |
 
 ## What it catches
+
+**CLAUDE.md, CLAUDE.local.md, AGENTS.md** (from code.claude.com/docs/en/memory)
+- CHECK `import-missing`: an `@path` import that points at no file, so nothing is imported. Relative paths start from the folder of the file, not the working directory. Imports under `~/` are personal files and are not checked.
+- CHECK `import-quoted`: a path wrapped in quotes is not imported at all.
+- CHECK `import-backslash`: on Windows, import paths need forward slashes.
+- INFO `claudemd-size`: more than 200 lines; the docs advise under 200 per CLAUDE.md.
+- Code spans, fenced code and package names such as `@scope/package` are left alone.
 
 **.mcp.json**
 
@@ -132,7 +140,7 @@ whole project after a change:
 Add it to a project:
 
 ```
-claude mcp add --transport stdio setup-lint -- npx -y --package=https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.5.3.tar.gz claude-setup-lint-mcp
+claude mcp add --transport stdio setup-lint -- npx -y --package=https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.5.4.tar.gz claude-setup-lint-mcp
 ```
 
 Or as an entry in `.mcp.json`:
@@ -142,7 +150,7 @@ Or as an entry in `.mcp.json`:
   "mcpServers": {
     "setup-lint": {
       "command": "npx",
-      "args": ["-y", "--package=https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.5.3.tar.gz", "claude-setup-lint-mcp"]
+      "args": ["-y", "--package=https://github.com/machinebout/claude-setup-lint/archive/refs/tags/v0.5.4.tar.gz", "claude-setup-lint-mcp"]
     }
   }
 }
@@ -178,7 +186,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: machinebout/claude-setup-lint@v0.5.3
+      - uses: machinebout/claude-setup-lint@v0.5.4
 ```
 
 Inputs, all optional: `folder` (default `.`), `strict` (`true` fails on CHECK findings too), `quiet` (`false` also

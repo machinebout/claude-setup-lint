@@ -7,6 +7,7 @@ var mcp = require("../lib/mcp.js");
 var agent = require("../lib/agent.js");
 var skill = require("../lib/skill.js");
 var perms = require("../lib/permissions.js");
+var claudemd = require("../lib/claudemd.js");
 
 var HELP = [
   "Usage: claude-setup-lint [folder] [--strict] [--json] [--quiet]",
@@ -16,6 +17,7 @@ var HELP = [
   "  .claude/settings.json          permission rules (also settings.local.json)",
   "  .claude/agents/**/*.md         project subagents",
   "  .claude/skills/**/SKILL.md     project skills",
+  "  CLAUDE.md, CLAUDE.local.md, AGENTS.md, .claude/CLAUDE.md   @imports and length",
   "  agents/**/*.md, skills/**/SKILL.md   of a plugin (only when .claude-plugin/plugin.json exists)",
   "",
   "  --strict   exit with code 1 on CHECK findings too, not only on ERROR",
@@ -38,6 +40,14 @@ function walk(dir, out) {
 
 function isSkill(f) { return path.basename(f) === "SKILL.md"; }
 
+// Imports under ~/ point at personal files that are not in the repo (and not on a CI runner), so they are not
+// reported as missing.
+function mdCheck(text, file) {
+  var found = claudemd.check(text, file, fs.existsSync).filter(function (x) { return !(x.code === "import-missing" && x.text.indexOf("@~/") === 0); });
+  if (!found.some(function (x) { return x.level === "warn" || x.level === "bad"; })) found.push({level: "ok", code: "clean", text: "No problems found by these checks."});
+  return found;
+}
+
 function run(argv) {
   var flags = argv.filter(function (a) { return a.indexOf("--") === 0; });
   var rest = argv.filter(function (a) { return a.indexOf("--") !== 0; });
@@ -52,20 +62,21 @@ function run(argv) {
   ["settings.json", "settings.local.json"].forEach(function (s) { var f = path.join(root, ".claude", s); if (fs.existsSync(f)) files.push({file: f, kind: "settings"}); });
   walk(path.join(root, ".claude", "agents"), []).forEach(function (f) { files.push({file: f, kind: "agent"}); });
   walk(path.join(root, ".claude", "skills"), []).filter(isSkill).forEach(function (f) { files.push({file: f, kind: "skill"}); });
+  ["CLAUDE.md", "CLAUDE.local.md", "AGENTS.md", path.join(".claude", "CLAUDE.md")].forEach(function (s) { var f = path.join(root, s); if (fs.existsSync(f)) files.push({file: f, kind: "claudemd"}); });
   if (fs.existsSync(path.join(root, ".claude-plugin", "plugin.json"))) {
     walk(path.join(root, "agents"), []).forEach(function (f) { files.push({file: f, kind: "plugin-agent"}); });
     walk(path.join(root, "skills"), []).filter(isSkill).forEach(function (f) { files.push({file: f, kind: "skill"}); });
   }
   var results = files.map(function (f) {
     var text = fs.readFileSync(f.file, "utf8");
-    var found = f.kind === "mcp" ? mcp.check(text) : f.kind === "settings" ? perms.check(text, "project") : f.kind === "skill" ? skill.check(text) : agent.check(text, {plugin: f.kind === "plugin-agent"});
+    var found = f.kind === "claudemd" ? mdCheck(text, f.file) : f.kind === "mcp" ? mcp.check(text) : f.kind === "settings" ? perms.check(text, "project") : f.kind === "skill" ? skill.check(text) : agent.check(text, {plugin: f.kind === "plugin-agent"});
     return {file: path.relative(root, f.file).split(path.sep).join("/"), kind: f.kind, findings: found};
   });
   var errors = 0, warns = 0;
   results.forEach(function (r) { r.findings.forEach(function (x) { if (x.level === "bad") errors++; if (x.level === "warn") warns++; }); });
   var code = errors || (flags.indexOf("--strict") >= 0 && warns) ? 1 : 0;
   if (flags.indexOf("--json") >= 0) return {code: code, text: JSON.stringify({errors: errors, checks: warns, files: results}, null, 2)};
-  var label = {bad: "ERROR", warn: "CHECK", ok: "OK   "}, out = [];
+  var label = {bad: "ERROR", warn: "CHECK", info: "INFO ", ok: "OK   "}, out = [];
   var quiet = flags.indexOf("--quiet") >= 0;
   results.forEach(function (r) {
     var show = r.findings.filter(function (x) { return !quiet || x.level !== "ok"; });
