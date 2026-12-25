@@ -1,5 +1,7 @@
 # claude-setup-lint
 
+[![GitHub Marketplace](https://img.shields.io/badge/GitHub%20Marketplace-Claude%20Setup%20Lint-green?logo=github)](https://github.com/marketplace/actions/claude-setup-lint)
+
 A small command line tool that checks the Claude Code config files of a project for the mistakes that fail
 quietly: a server that never loads, a subagent file Claude Code skips, a secret committed to git.
 
