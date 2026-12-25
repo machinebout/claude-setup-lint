@@ -6,6 +6,14 @@ quietly: a server that never loads, a subagent file Claude Code skips, a secret 
 No dependencies. Three ways to run it: a command, a GitHub Action, and an MCP server that lets Claude Code
 check its own setup.
 
+[![GitHub Marketplace](https://img.shields.io/badge/GitHub%20Marketplace-Claude%20Setup%20Lint-2ea44f?logo=github)](https://github.com/marketplace/actions/claude-setup-lint)
+
+On GitHub, two lines in a workflow ([Use it in CI](#use-it-in-ci)) check every push and pull request: each finding
+shows as an annotation on its file and line, and the run gets a summary like this one (a real run of this repo's own
+self-test on GitHub Actions):
+
+![Job summary of a Claude Setup Lint run on GitHub Actions](https://raw.githubusercontent.com/machinebout/claude-setup-lint/main/images/action-summary.png)
+
 ```
 $ claude-setup-lint --quiet
 .mcp.json
